@@ -52,3 +52,23 @@ $audioPlayerSize: 520px;
     }
   }
 }
+
+// The waveform sits over the bottom of the cover art, just above video.js's
+// progress bar so both stay clickable. It is a sibling of the <video-js>
+// element, so clicks on it seek rather than toggling playback. The offsets
+// mirror the ScenePlayer control-bar styles, which size the controls in em
+// of a 15px control-bar font: the progress control sits 2.5em up and is 3em
+// tall (2em at 768px and below).
+.AudioPlayer .waveform-overlay {
+  bottom: 5.5em;
+  font-size: 15px;
+  left: 0;
+  padding: 0 0.5em;
+  position: absolute;
+  right: 0;
+  z-index: 2;
+
+  @media (max-width: 768px) {
+    bottom: 4.5em;
+  }
+}
