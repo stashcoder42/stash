@@ -23,7 +23,6 @@ type AudioFinder interface {
 	FindByPath(ctx context.Context, path string) ([]*Audio, error)
 	FindByFileID(ctx context.Context, fileID FileID) ([]*Audio, error)
 	FindByPrimaryFileID(ctx context.Context, fileID FileID) ([]*Audio, error)
-	FindByPerformerID(ctx context.Context, performerID int) ([]*Audio, error)
 	FindByGroupID(ctx context.Context, groupID int) ([]*Audio, error)
 	FindByGalleryID(ctx context.Context, galleryID int) ([]*Audio, error)
 }

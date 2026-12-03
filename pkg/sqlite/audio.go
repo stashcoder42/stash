@@ -692,19 +692,6 @@ func (qb *AudioStore) FindByPath(ctx context.Context, p string) ([]*models.Audio
 	return ret, nil
 }
 
-func (qb *AudioStore) FindByPerformerID(ctx context.Context, performerID int) ([]*models.Audio, error) {
-	sq := dialect.From(audiosPerformersJoinTable).Select(audiosPerformersJoinTable.Col(audioIDColumn)).Where(
-		audiosPerformersJoinTable.Col(performerIDColumn).Eq(performerID),
-	)
-	ret, err := qb.findBySubquery(ctx, sq)
-
-	if err != nil {
-		return nil, fmt.Errorf("getting audios for performer %d: %w", performerID, err)
-	}
-
-	return ret, nil
-}
-
 func (qb *AudioStore) CountByPerformerID(ctx context.Context, performerID int) (int, error) {
 	joinTable := audiosPerformersJoinTable
 
@@ -882,14 +869,6 @@ func (qb *AudioStore) PlayDuration(ctx context.Context) (float64, error) {
 	}
 
 	return ret, nil
-}
-
-// TODO - currently only used by unit test
-func (qb *AudioStore) CountByStudioID(ctx context.Context, studioID int) (int, error) {
-	table := qb.table()
-
-	q := dialect.Select(goqu.COUNT("*")).From(table).Where(table.Col(studioIDColumn).Eq(studioID))
-	return count(ctx, q)
 }
 
 func (qb *AudioStore) All(ctx context.Context) ([]*models.Audio, error) {

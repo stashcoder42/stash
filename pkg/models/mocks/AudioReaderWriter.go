@@ -553,29 +553,6 @@ func (_m *AudioReaderWriter) FindByPath(ctx context.Context, path string) ([]*mo
 	return r0, r1
 }
 
-// FindByPerformerID provides a mock function with given fields: ctx, performerID
-func (_m *AudioReaderWriter) FindByPerformerID(ctx context.Context, performerID int) ([]*models.Audio, error) {
-	ret := _m.Called(ctx, performerID)
-
-	var r0 []*models.Audio
-	if rf, ok := ret.Get(0).(func(context.Context, int) []*models.Audio); ok {
-		r0 = rf(ctx, performerID)
-	} else {
-		if ret.Get(0) != nil {
-			r0 = ret.Get(0).([]*models.Audio)
-		}
-	}
-
-	var r1 error
-	if rf, ok := ret.Get(1).(func(context.Context, int) error); ok {
-		r1 = rf(ctx, performerID)
-	} else {
-		r1 = ret.Error(1)
-	}
-
-	return r0, r1
-}
-
 // FindByPrimaryFileID provides a mock function with given fields: ctx, fileID
 func (_m *AudioReaderWriter) FindByPrimaryFileID(ctx context.Context, fileID models.FileID) ([]*models.Audio, error) {
 	ret := _m.Called(ctx, fileID)

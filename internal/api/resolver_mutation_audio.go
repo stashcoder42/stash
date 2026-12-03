@@ -5,13 +5,11 @@ import (
 	"errors"
 	"fmt"
 	"strconv"
-	"strings"
 	"time"
 
 	"github.com/stashapp/stash/internal/manager"
 	"github.com/stashapp/stash/pkg/audio"
 	"github.com/stashapp/stash/pkg/file"
-	"github.com/stashapp/stash/pkg/logger"
 	"github.com/stashapp/stash/pkg/models"
 	"github.com/stashapp/stash/pkg/plugin"
 	"github.com/stashapp/stash/pkg/plugin/hook"
@@ -62,8 +60,6 @@ func (r *mutationResolver) AudioCreate(ctx context.Context, input models.AudioCr
 
 	if input.Urls != nil {
 		newAudio.URLs = models.NewRelatedStrings(stringslice.TrimSpace(input.Urls))
-	} else if input.URL != nil {
-		newAudio.URLs = models.NewRelatedStrings([]string{strings.TrimSpace(*input.URL)})
 	}
 
 	newAudio.GalleryIDs, err = translator.relatedIds(input.GalleryIds)
@@ -180,14 +176,6 @@ func audioPartialFromInput(input models.AudioUpdateInput, translator changesetTr
 	updatedAudio.Details = translator.optionalString(input.Details, "details")
 	updatedAudio.Rating = translator.optionalInt(input.Rating100, "rating100")
 
-	if input.OCounter != nil {
-		logger.Warnf("o_counter is deprecated and no longer supported, use audioIncrementO/audioDecrementO instead")
-	}
-
-	if input.PlayCount != nil {
-		logger.Warnf("play_count is deprecated and no longer supported, use audioIncrementPlayCount/audioDecrementPlayCount instead")
-	}
-
 	updatedAudio.PlayDuration = translator.optionalFloat64(input.PlayDuration, "play_duration")
 	updatedAudio.Organized = translator.optionalBool(input.Organized, "organized")
 
@@ -202,7 +190,7 @@ func audioPartialFromInput(input models.AudioUpdateInput, translator changesetTr
 		return nil, fmt.Errorf("converting studio id: %w", err)
 	}
 
-	updatedAudio.URLs = translator.optionalURLs(input.Urls, input.URL)
+	updatedAudio.URLs = translator.optionalURLs(input.Urls, nil)
 
 	updatedAudio.PrimaryFileID, err = translator.fileIDPtrFromString(input.PrimaryFileID)
 	if err != nil {
@@ -627,27 +615,6 @@ func (r *mutationResolver) AudioResetActivity(ctx context.Context, id string, re
 	return ret, nil
 }
 
-// deprecated
-func (r *mutationResolver) AudioIncrementPlayCount(ctx context.Context, id string) (ret int, err error) {
-	audioID, err := strconv.Atoi(id)
-	if err != nil {
-		return 0, fmt.Errorf("converting id: %w", err)
-	}
-
-	var updatedTimes []time.Time
-
-	if err := r.withTxn(ctx, func(ctx context.Context) error {
-		qb := r.repository.Audio
-
-		updatedTimes, err = qb.AddViews(ctx, audioID, nil)
-		return err
-	}); err != nil {
-		return 0, err
-	}
-
-	return len(updatedTimes), nil
-}
-
 func (r *mutationResolver) AudioAddPlay(ctx context.Context, id string, t []*time.Time) (*HistoryMutationResult, error) {
 	audioID, err := strconv.Atoi(id)
 	if err != nil {
@@ -723,48 +690,6 @@ func (r *mutationResolver) AudioResetPlayCount(ctx context.Context, id string) (
 	}
 
 	return ret, nil
-}
-
-// deprecated
-func (r *mutationResolver) AudioIncrementO(ctx context.Context, id string) (ret int, err error) {
-	audioID, err := strconv.Atoi(id)
-	if err != nil {
-		return 0, fmt.Errorf("converting id: %w", err)
-	}
-
-	var updatedTimes []time.Time
-
-	if err := r.withTxn(ctx, func(ctx context.Context) error {
-		qb := r.repository.Audio
-
-		updatedTimes, err = qb.AddO(ctx, audioID, nil)
-		return err
-	}); err != nil {
-		return 0, err
-	}
-
-	return len(updatedTimes), nil
-}
-
-// deprecated
-func (r *mutationResolver) AudioDecrementO(ctx context.Context, id string) (ret int, err error) {
-	audioID, err := strconv.Atoi(id)
-	if err != nil {
-		return 0, fmt.Errorf("converting id: %w", err)
-	}
-
-	var updatedTimes []time.Time
-
-	if err := r.withTxn(ctx, func(ctx context.Context) error {
-		qb := r.repository.Audio
-
-		updatedTimes, err = qb.DeleteO(ctx, audioID, nil)
-		return err
-	}); err != nil {
-		return 0, err
-	}
-
-	return len(updatedTimes), nil
 }
 
 func (r *mutationResolver) AudioResetO(ctx context.Context, id string) (ret int, err error) {
