@@ -8,8 +8,6 @@ type AudioFilterType struct {
 	Title   *StringCriterionInput `json:"title"`
 	Code    *StringCriterionInput `json:"code"`
 	Details *StringCriterionInput `json:"details"`
-	// Filter by file oshash
-	Oshash *StringCriterionInput `json:"oshash"`
 	// Filter by file checksum
 	Checksum *StringCriterionInput `json:"checksum"`
 	// Filter by path

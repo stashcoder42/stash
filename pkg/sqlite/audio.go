@@ -78,7 +78,6 @@ type audioQueryRow struct {
 	PrimaryFileID         null.Int    `db:"primary_file_id"`
 	PrimaryFileFolderPath zero.String `db:"primary_file_folder_path"`
 	PrimaryFileBasename   zero.String `db:"primary_file_basename"`
-	PrimaryFileOshash     zero.String `db:"primary_file_oshash"`
 	PrimaryFileChecksum   zero.String `db:"primary_file_checksum"`
 }
 
@@ -218,7 +217,6 @@ func (qb *AudioStore) selectDataset() *goqu.SelectDataset {
 	files := fileTableMgr.table
 	folders := folderTableMgr.table
 	checksum := fingerprintTableMgr.table.As("fingerprint_md5")
-	oshash := fingerprintTableMgr.table.As("fingerprint_oshash")
 
 	return dialect.From(table).LeftJoin(
 		audiosFilesJoinTable,
@@ -238,19 +236,12 @@ func (qb *AudioStore) selectDataset() *goqu.SelectDataset {
 			checksum.Col(fileIDColumn).Eq(audiosFilesJoinTable.Col(fileIDColumn)),
 			checksum.Col("type").Eq(models.FingerprintTypeMD5),
 		),
-	).LeftJoin(
-		oshash,
-		goqu.On(
-			oshash.Col(fileIDColumn).Eq(audiosFilesJoinTable.Col(fileIDColumn)),
-			oshash.Col("type").Eq(models.FingerprintTypeOshash),
-		),
 	).Select(
 		qb.table().All(),
 		audiosFilesJoinTable.Col(fileIDColumn).As("primary_file_id"),
 		folders.Col("path").As("primary_file_folder_path"),
 		files.Col("basename").As("primary_file_basename"),
 		checksum.Col("fingerprint").As("primary_file_checksum"),
-		oshash.Col("fingerprint").As("primary_file_oshash"),
 	)
 }
 
