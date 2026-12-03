@@ -656,10 +656,6 @@
       "verify_purge_missing": "Permanently remove missing files from the database."
     },
     "tools": {
-      "audio_filename_parser": {
-        "title": "Audio filename parser"
-      },
-      "audio_tools": "Audio Tools",
       "graphql_playground": "GraphQL playground",
       "heading": "Tools",
       "scene_duplicate_checker": "Scene duplicate checker",

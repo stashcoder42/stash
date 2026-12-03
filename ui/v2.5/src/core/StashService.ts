@@ -202,9 +202,6 @@ export const useFindAudio = (id: string) => {
   return GQL.useFindAudioQuery({ variables: { id }, skip });
 };
 
-export const useAudioStreams = (id: string) =>
-  GQL.useAudioStreamsQuery({ variables: { id } });
-
 export const useFindAudios = (filter?: ListFilterModel) =>
   GQL.useFindAudiosQuery({
     skip: filter === undefined,
@@ -1211,7 +1208,7 @@ export const useSceneResetPlayCount = () =>
 const audioMutationImpactedTypeFields = {
   Group: ["audios", "audio_count"],
   Gallery: ["audios"],
-  Performer: ["audios", "audio_count", "groups", "group_count"],
+  Performer: ["groups", "group_count"],
   Studio: ["audio_count"],
   Tag: ["audio_count"],
 };
@@ -3605,16 +3602,6 @@ export const mutateMigrateBlobs = (input: GQL.MigrateBlobsInput) =>
 
 export const useDirectory = (path?: string) =>
   GQL.useDirectoryQuery({ variables: { path } });
-
-export const queryParseAudioFilenames = (
-  filter: GQL.FindFilterType,
-  config: GQL.AudioParserInput
-) =>
-  client.query<GQL.ParseAudioFilenamesQuery>({
-    query: GQL.ParseAudioFilenamesDocument,
-    variables: { filter, config },
-    fetchPolicy: "network-only",
-  });
 
 export const queryParseSceneFilenames = (
   filter: GQL.FindFilterType,

@@ -6,9 +6,9 @@ import React, {
   useRef,
   useState,
 } from "react";
-import videojs, { VideoJsPlayer, VideoJsPlayerOptions } from "video.js";
+import videojs from "video.js";
+import type VideoJsPlayer from "video.js/dist/types/player";
 import "videojs-mobile-ui";
-import "videojs-seek-buttons";
 import cx from "classnames";
 
 // shared video.js plugins - registered globally on import
@@ -33,7 +33,7 @@ export const AUDIO_PLAYER_ID = "AudioJsPlayer";
 // Audio is served as a direct stream only - there is no transcoding, no
 // HLS/DASH variants and no generated previews, so the player is a plain
 // video.js instance over the single direct-stream source.
-function handleHotkeys(player: VideoJsPlayer, event: videojs.KeyboardEvent) {
+function handleHotkeys(player: VideoJsPlayer, event: globalThis.KeyboardEvent) {
   function seekStep(step: number) {
     const time = player.currentTime() + step;
     const duration = player.duration();
@@ -176,7 +176,16 @@ export const AudioPlayer: React.FC<IAudioPlayerProps> = PatchComponent(
     );
 
     // the direct stream is the only source
-    const source = useMemo(() => audio.audioStreams[0], [audio.audioStreams]);
+    const source = useMemo(
+      () =>
+        audio.paths.stream
+          ? {
+              url: audio.paths.stream,
+              mime_type: audio.paths.stream_mime_type,
+            }
+          : undefined,
+      [audio.paths.stream, audio.paths.stream_mime_type]
+    );
 
     const maxLoopDuration = interfaceConfig?.maximumLoopDuration ?? 0;
     const looping = useMemo(
@@ -196,7 +205,7 @@ export const AudioPlayer: React.FC<IAudioPlayerProps> = PatchComponent(
 
     // Initialize VideoJS player
     useEffect(() => {
-      const options: VideoJsPlayerOptions = {
+      const options = {
         id: AUDIO_PLAYER_ID,
         controls: true,
         controlBar: {
@@ -206,6 +215,10 @@ export const AudioPlayer: React.FC<IAudioPlayerProps> = PatchComponent(
             inline: false,
           },
           chaptersButton: false,
+          skipButtons: {
+            forward: 10,
+            backward: 10,
+          },
         },
         nativeControlsForTouch: false,
         playbackRates: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2],
@@ -213,20 +226,20 @@ export const AudioPlayer: React.FC<IAudioPlayerProps> = PatchComponent(
         preload: "none",
         playsinline: true,
         userActions: {
-          hotkeys: function (this: VideoJsPlayer, event) {
+          hotkeys: function (
+            this: VideoJsPlayer,
+            event: globalThis.KeyboardEvent
+          ) {
             handleHotkeys(this, event);
           },
         },
         plugins: {
           persistVolume: {},
           bigButtons: {},
-          seekButtons: {
-            forward: 10,
-            back: 10,
-          },
           trackActivity: {},
           mediaSession: {},
           wakeSentinel: {},
+          // Stash's playlist next/previous buttons, not v8's controlBar.skipButtons
           skipButtons: {},
         },
       };

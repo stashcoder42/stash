@@ -42,43 +42,6 @@ query FindAudiosForSelect(
   }
 }
 
-query ParseAudioFilenames(
-  $filter: FindFilterType!
-  $config: AudioParserInput!
-) {
-  parseAudioFilenames(filter: $filter, config: $config) {
-    count
-    results {
-      audio {
-        ...SlimAudioData
-      }
-      title
-      code
-      details
-      url
-      date
-      rating100
-      studio_id
-      gallery_ids
-      groups {
-        group_id
-      }
-      performer_ids
-      tag_ids
-    }
-  }
-}
-
-query AudioStreams($id: ID!) {
-  findAudio(id: $id) {
-    audioStreams {
-      url
-      mime_type
-      label
-    }
-  }
-}
-
 query FindFullAudios($ids: [ID!]) {
   findAudios(ids: $ids) {
     audios {

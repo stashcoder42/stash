@@ -190,27 +190,6 @@ func (_m *AudioReaderWriter) CountByFileID(ctx context.Context, fileID models.Fi
 	return r0, r1
 }
 
-// CountByPerformerID provides a mock function with given fields: ctx, performerID
-func (_m *AudioReaderWriter) CountByPerformerID(ctx context.Context, performerID int) (int, error) {
-	ret := _m.Called(ctx, performerID)
-
-	var r0 int
-	if rf, ok := ret.Get(0).(func(context.Context, int) int); ok {
-		r0 = rf(ctx, performerID)
-	} else {
-		r0 = ret.Get(0).(int)
-	}
-
-	var r1 error
-	if rf, ok := ret.Get(1).(func(context.Context, int) error); ok {
-		r1 = rf(ctx, performerID)
-	} else {
-		r1 = ret.Error(1)
-	}
-
-	return r0, r1
-}
-
 // CountUniqueViews provides a mock function with given fields: ctx
 func (_m *AudioReaderWriter) CountUniqueViews(ctx context.Context) (int, error) {
 	ret := _m.Called(ctx)

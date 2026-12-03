@@ -85,9 +85,7 @@ const PerformerTabs: React.FC<{
   const populatedDefaultTab = useMemo(() => {
     let ret: TabKey = "scenes";
     if (performer.scene_count === 0) {
-      if (performer.audio_count !== 0) {
-        ret = "audios";
-      } else if (performer.gallery_count !== 0) {
+      if (performer.gallery_count !== 0) {
         ret = "galleries";
       } else if (performer.image_count !== 0) {
         ret = "images";
@@ -142,16 +140,7 @@ const PerformerTabs: React.FC<{
         />
       </Tab>
 
-      <Tab
-        eventKey="audios"
-        title={
-          <TabTitleCounter
-            messageID="audios"
-            count={performer.audio_count}
-            abbreviateCounter={abbreviateCounter}
-          />
-        }
-      >
+      <Tab eventKey="audios" title={<FormattedMessage id="audios" />}>
         <PerformerAudiosPanel
           active={activeTabKey === "audios"}
           performer={performer}
