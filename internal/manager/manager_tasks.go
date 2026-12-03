@@ -30,6 +30,11 @@ func useAsVideo(pathname string) bool {
 }
 
 func useAsAudio(pathname string) bool {
+	stash := config.StashConfigs.GetStashFromDirPath(instance.Config.GetStashPaths(), pathname)
+
+	if stash != nil && stash.ExcludeAudio {
+		return false
+	}
 	return isAudio(pathname)
 }
 
@@ -52,8 +57,8 @@ func isVideo(pathname string) bool {
 }
 
 func isAudio(pathname string) bool {
-	imgExt := config.GetInstance().GetAudioExtensions()
-	return fsutil.MatchExtension(pathname, imgExt)
+	audExt := config.GetInstance().GetAudioExtensions()
+	return fsutil.MatchExtension(pathname, audExt)
 }
 
 func isImage(pathname string) bool {
