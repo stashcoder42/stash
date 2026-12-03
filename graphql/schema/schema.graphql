@@ -235,6 +235,8 @@ type Query {
     @deprecated(reason: "Use scrapeGroupURL instead")
   "Scrapes a complete group record based on a URL"
   scrapeGroupURL(url: String!): ScrapedGroup
+  "Scrapes a complete audio record based on a URL"
+  scrapeAudioURL(url: String!): ScrapedAudio
 
   # Plugins
   "List loaded plugins"

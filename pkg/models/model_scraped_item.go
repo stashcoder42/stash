@@ -721,6 +721,20 @@ type ScrapedImage struct {
 
 func (ScrapedImage) IsScrapedContent() {}
 
+type ScrapedAudio struct {
+	Title      *string             `json:"title"`
+	Code       *string             `json:"code"`
+	Details    *string             `json:"details"`
+	URLs       []string            `json:"urls"`
+	Date       *string             `json:"date"`
+	Image      *string             `json:"image"`
+	Studio     *ScrapedStudio      `json:"studio"`
+	Tags       []*ScrapedTag       `json:"tags"`
+	Performers []*ScrapedPerformer `json:"performers"`
+}
+
+func (ScrapedAudio) IsScrapedContent() {}
+
 type ScrapedImageInput struct {
 	Title   *string  `json:"title"`
 	Code    *string  `json:"code"`

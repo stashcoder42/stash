@@ -259,6 +259,27 @@ fragment ScrapedImageData on ScrapedImage {
   }
 }
 
+fragment ScrapedAudioData on ScrapedAudio {
+  title
+  code
+  details
+  urls
+  date
+  image
+
+  studio {
+    ...ScrapedSceneStudioData
+  }
+
+  tags {
+    ...ScrapedSceneTagData
+  }
+
+  performers {
+    ...ScrapedScenePerformerData
+  }
+}
+
 fragment ScrapedStashBoxSceneData on ScrapedScene {
   title
   code

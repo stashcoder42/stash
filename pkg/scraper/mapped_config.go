@@ -329,6 +329,10 @@ func (s *mappedImageScraperConfig) UnmarshalYAML(unmarshal func(interface{}) err
 	return nil
 }
 
+// mappedAudioScraperConfig has the same sub-fields as an image: Tags,
+// Performers and Studio.
+type mappedAudioScraperConfig = mappedImageScraperConfig
+
 type mappedPerformerScraperConfig struct {
 	mappedConfig
 
