@@ -3080,6 +3080,8 @@ export const useListGalleryScrapers = () => GQL.useListGalleryScrapersQuery();
 
 export const useListImageScrapers = () => GQL.useListImageScrapersQuery();
 
+export const useListAudioScrapers = () => GQL.useListAudioScrapersQuery();
+
 export const useScraperURLConflicts = () => GQL.useScraperUrlConflictsQuery();
 
 export const queryScrapeGallery = (scraperId: string, galleryId: string) =>
@@ -3120,6 +3122,13 @@ export const queryScrapeImage = (scraperId: string, imageId: string) =>
 export const queryScrapeImageURL = (url: string) =>
   client.query<GQL.ScrapeImageUrlQuery>({
     query: GQL.ScrapeImageUrlDocument,
+    variables: { url },
+    fetchPolicy: "network-only",
+  });
+
+export const queryScrapeAudioURL = (url: string) =>
+  client.query<GQL.ScrapeAudioUrlQuery>({
+    query: GQL.ScrapeAudioUrlDocument,
     variables: { url },
     fetchPolicy: "network-only",
   });
@@ -3196,6 +3205,7 @@ export const scraperMutationImpactedQueries = [
   GQL.ListPerformerScrapersDocument,
   GQL.ListSceneScrapersDocument,
   GQL.ListImageScrapersDocument,
+  GQL.ListAudioScrapersDocument,
   GQL.InstalledScraperPackagesDocument,
   GQL.InstalledScraperPackagesStatusDocument,
   GQL.ScraperUrlConflictsDocument,

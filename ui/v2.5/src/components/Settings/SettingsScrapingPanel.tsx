@@ -8,6 +8,7 @@ import {
   useListSceneScrapers,
   useListGalleryScrapers,
   useListImageScrapers,
+  useListAudioScrapers,
   useScraperURLConflicts,
 } from "src/core/StashService";
 import * as GQL from "src/core/generated-graphql";
@@ -196,6 +197,8 @@ const ScrapersSection: React.FC = () => {
     useListImageScrapers();
   const { data: groupScrapers, loading: loadingGroups } =
     useListGroupScrapers();
+  const { data: audioScrapers, loading: loadingAudios } =
+    useListAudioScrapers();
   const { data: conflictsData } = useScraperURLConflicts();
 
   const conflictsByType = useMemo(() => {
@@ -224,6 +227,9 @@ const ScrapersSection: React.FC = () => {
       groups: groupScrapers?.listScrapers.filter((s) =>
         filterFn(s.name, s.group?.urls)
       ),
+      audios: audioScrapers?.listScrapers.filter((s) =>
+        filterFn(s.name, s.audio?.urls)
+      ),
     };
   }, [
     performerScrapers,
@@ -231,6 +237,7 @@ const ScrapersSection: React.FC = () => {
     galleryScrapers,
     imageScrapers,
     groupScrapers,
+    audioScrapers,
     filter,
   ]);
 
@@ -247,7 +254,8 @@ const ScrapersSection: React.FC = () => {
     loadingGalleries ||
     loadingPerformers ||
     loadingGroups ||
-    loadingImages
+    loadingImages ||
+    loadingAudios
   )
     return (
       <SettingSection headingID="config.scraping.scrapers">
@@ -365,6 +373,25 @@ const ScrapersSection: React.FC = () => {
                 supportedScrapes={scraper.group?.supported_scrapes ?? []}
                 urls={scraper.group?.urls ?? []}
                 conflicts={conflictsByType.get(GQL.ScrapeContentType.Group)}
+              />
+            ))}
+          </ScraperTable>
+        )}
+
+        {!!filteredScrapers.audios?.length && (
+          <ScraperTable
+            entityType="audio"
+            count={filteredScrapers.audios?.length}
+          >
+            {filteredScrapers.audios?.map((scraper) => (
+              <ScraperTableRow
+                key={scraper.id}
+                id={scraper.id}
+                name={scraper.name}
+                entityType="audio"
+                supportedScrapes={scraper.audio?.supported_scrapes ?? []}
+                urls={scraper.audio?.urls ?? []}
+                conflicts={conflictsByType.get(GQL.ScrapeContentType.Audio)}
               />
             ))}
           </ScraperTable>

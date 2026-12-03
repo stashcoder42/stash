@@ -196,6 +196,18 @@ func (r mappedResult) scrapedImage() *models.ScrapedImage {
 	return ret
 }
 
+func (r mappedResult) scrapedAudio() *models.ScrapedAudio {
+	ret := &models.ScrapedAudio{
+		Title:   r.stringPtr("Title"),
+		Code:    r.stringPtr("Code"),
+		Details: r.stringPtr("Details"),
+		URLs:    r.stringSlice("URLs"),
+		Date:    r.stringPtr("Date"),
+		Image:   r.stringPtr("Image"),
+	}
+	return ret
+}
+
 func (r mappedResult) scrapedGallery() *models.ScrapedGallery {
 	ret := &models.ScrapedGallery{
 		Title:        r.stringPtr("Title"),

@@ -22,6 +22,7 @@ type mappedScraper struct {
 	Scene     *mappedSceneScraperConfig     `yaml:"scene"`
 	Gallery   *mappedGalleryScraperConfig   `yaml:"gallery"`
 	Image     *mappedImageScraperConfig     `yaml:"image"`
+	Audio     *mappedAudioScraperConfig     `yaml:"audio"`
 	Performer *mappedPerformerScraperConfig `yaml:"performer"`
 	Group     *mappedMovieScraperConfig     `yaml:"group"`
 
@@ -345,6 +346,55 @@ func (s mappedScraper) scrapeGroup(ctx context.Context, q mappedQuery) (*models.
 	}
 
 	if len(results) == 0 && ret.Studio == nil && len(ret.Tags) == 0 {
+		return nil, nil
+	}
+
+	return &ret, nil
+}
+
+func (s mappedScraper) scrapeAudio(ctx context.Context, q mappedQuery) (*models.ScrapedAudio, error) {
+	var ret models.ScrapedAudio
+
+	audioScraperConfig := s.Audio
+	if audioScraperConfig == nil {
+		return nil, nil
+	}
+
+	audioMap := audioScraperConfig.mappedConfig
+
+	audioPerformersMap := audioScraperConfig.Performers
+	audioTagsMap := audioScraperConfig.Tags
+	audioStudioMap := audioScraperConfig.Studio
+
+	logger.Debug(`Processing audio:`)
+	results := audioMap.process(ctx, q, s.Common, urlsIsMulti)
+
+	if len(results) > 0 {
+		ret = *results[0].scrapedAudio()
+	}
+
+	// now apply the performers, tags and studio
+	if audioPerformersMap != nil {
+		logger.Debug(`Processing audio performers:`)
+		ret.Performers = audioPerformersMap.processList(ctx, q, s.Common).scrapedPerformers()
+	}
+
+	if audioTagsMap != nil {
+		logger.Debug(`Processing audio tags:`)
+		ret.Tags = audioTagsMap.processList(ctx, q, s.Common).scrapedTags()
+	}
+
+	if audioStudioMap != nil {
+		logger.Debug(`Processing audio studio:`)
+		studioResults := audioStudioMap.process(ctx, q, s.Common, nil)
+
+		if len(studioResults) > 0 {
+			ret.Studio = studioResults[0].scrapedStudio()
+		}
+	}
+
+	// if no basic fields are populated, and no relationships, then return nil
+	if len(results) == 0 && len(ret.Performers) == 0 && len(ret.Tags) == 0 && ret.Studio == nil {
 		return nil, nil
 	}
 

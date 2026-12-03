@@ -34,6 +34,8 @@ imageByFragment:
   <single scraper config>
 imageByURL:
   <multiple scraper URL configs>
+audioByURL:
+  <multiple scraper URL configs>
 <other configurations>
 ```
 
@@ -53,6 +55,7 @@ The scraping types and their required fields are outlined in the following table
 | Scrape group from URL | Valid `groupByURL` configuration with matching URL. **Note:** `movieByURL` is also supported but is deprecated. |
 | Scraper in `Scrape...` dropdown button in Gallery Edit page | Valid `galleryByFragment` configuration. |
 | Scrape gallery from URL | Valid `galleryByURL` configuration with matching URL. |
+| Scrape audio from URL | Valid `audioByURL` configuration with matching URL. |
 
 URL-based scraping accepts multiple scrape configurations, and each configuration requires a `url` field. stash iterates through these configurations, attempting to match the entered URL against the `url` fields in the configuration. It executes the first scraping configuration where the entered URL contains the value of the `url` field. 
 
@@ -92,6 +95,7 @@ The script is sent input and expects output based on the scraping type, as detai
 | `galleryByURL` | `{"url": "<url>"}` | JSON-encoded gallery fragment |
 | `imageByFragment` | JSON-encoded image fragment | JSON-encoded image fragment |
 | `imageByURL` | `{"url": "<url>"}` | JSON-encoded image fragment |
+| `audioByURL` | `{"url": "<url>"}` | JSON-encoded audio fragment |
 
 For `performerByName`, only `name` is required in the returned performer fragments. One entire object is sent back to `performerByFragment` to scrape a specific performer, so the other fields may be included to assist in scraping a performer. For example, the `url` field may be filled in for the specific performer page, then `performerByFragment` can extract by using its value.
   
@@ -914,6 +918,22 @@ driver:
 ```
 
 ## Object fields
+
+### Audio
+
+The mapped scraper key is `audio`.
+
+```
+Code
+Date
+Details
+Image
+Performers (see Performer fields)
+Studio (see Studio Fields)
+Tags (see Tag fields)
+Title
+URLs
+```
 
 ### Gallery
 
