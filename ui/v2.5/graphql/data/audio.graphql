@@ -25,6 +25,7 @@ fragment AudioData on Audio {
   paths {
     screenshot
     stream
+    stream_mime_type
   }
 
   galleries {
@@ -48,12 +49,6 @@ fragment AudioData on Audio {
 
   performers {
     ...PerformerData
-  }
-
-  audioStreams {
-    url
-    mime_type
-    label
   }
 
   custom_fields

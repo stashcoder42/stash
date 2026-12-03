@@ -3602,31 +3602,6 @@ func TestAudioFindByMovieID(t *testing.T) {
 	})
 }
 
-func TestAudioFindByPerformerID(t *testing.T) {
-	withTxn(func(ctx context.Context) error {
-		sqb := db.Audio
-
-		audios, err := sqb.FindByPerformerID(ctx, performerIDs[performerIdxWithAudio])
-
-		if err != nil {
-			t.Errorf("error calling FindByPerformerID: %s", err.Error())
-		}
-
-		assert.Len(t, audios, 1)
-		assert.Equal(t, audioIDs[audioIdxWithPerformer], audios[0].ID)
-
-		audios, err = sqb.FindByPerformerID(ctx, 0)
-
-		if err != nil {
-			t.Errorf("error calling FindByPerformerID: %s", err.Error())
-		}
-
-		assert.Len(t, audios, 0)
-
-		return nil
-	})
-}
-
 func TestAudioUpdateAudioCover(t *testing.T) {
 	if err := withTxn(func(ctx context.Context) error {
 		qb := db.Audio
@@ -4145,9 +4120,6 @@ func TestAudioQueryCustomFields(t *testing.T) {
 		})
 	}
 }
-
-// TODO Count
-// TODO SizeCount
 
 // TODO - this should be in history_test and generalised
 func TestAudioStore_CountAllViews(t *testing.T) {

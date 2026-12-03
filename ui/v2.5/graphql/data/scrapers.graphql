@@ -175,8 +175,10 @@ fragment ScrapedSceneData on ScrapedScene {
   code
   details
   director
+  duration
   urls
   date
+  production_date
   image
   remote_site_id
 
@@ -264,6 +266,7 @@ fragment ScrapedStashBoxSceneData on ScrapedScene {
   director
   url
   date
+  production_date
   image
   remote_site_id
   duration
@@ -307,5 +310,17 @@ fragment ScrapedStashBoxPerformerData on StashBoxPerformerQueryResult {
   query
   results {
     ...ScrapedScenePerformerData
+  }
+}
+
+fragment ScraperURLConflictSideData on ScraperURLConflictSide {
+  scraper_id
+  scraper_name
+  pattern
+  package {
+    package {
+      ...PackageData
+    }
+    sibling_scraper_ids
   }
 }

@@ -1,6 +1,8 @@
 type AudioPathsType {
   screenshot: String # Resolver
   stream: String # Resolver
+  "Mime type of the stream, taken from the primary file's container"
+  stream_mime_type: String # Resolver
 }
 
 type AudioGroup {
@@ -30,7 +32,7 @@ type Audio {
   "The number of times an audio has been played"
   play_count: Int
 
-  "Times a audio was played"
+  "Times an audio was played"
   play_history: [Time!]!
   "Times the o counter was incremented"
   o_history: [Time!]!
@@ -44,9 +46,6 @@ type Audio {
   performers: [Performer!]!
 
   custom_fields: Map!
-
-  "Return valid stream paths"
-  audioStreams: [AudioStreamEndpoint!]!
 }
 
 input AudioGroupInput {
@@ -132,9 +131,9 @@ input AudioUpdateInput {
   "This should be a URL or a base64 encoded data URL"
   cover_image: String
 
-  "The time index a audio was left at"
+  "The time index an audio was left at"
   resume_time: Float
-  "The total time a audio has spent playing"
+  "The total time an audio has spent playing"
   play_duration: Float
 
   primary_file_id: ID
@@ -175,12 +174,6 @@ type FindAudiosResultType {
   "Total file size in bytes"
   filesize: Float!
   audios: [Audio!]!
-}
-
-type AudioStreamEndpoint {
-  url: String!
-  mime_type: String
-  label: String
 }
 
 input AssignAudioFileInput {

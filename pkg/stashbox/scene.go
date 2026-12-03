@@ -55,7 +55,7 @@ func (c Client) FindSceneByFingerprints(ctx context.Context, fps models.Fingerpr
 }
 
 // FindScenesByFingerprints queries stash-box for scenes using every
-// scene's MD5/OSHASH checksum, or PHash, and returns results in the same order
+// scene's OSHASH checksum or PHash, and returns results in the same order
 // as the input slice.
 func (c Client) FindScenesByFingerprints(ctx context.Context, fps []models.Fingerprints) ([][]*models.ScrapedScene, error) {
 	var fingerprints [][]*graphql.FingerprintQueryInput
@@ -72,10 +72,8 @@ func convertFingerprints(fps models.Fingerprints) []*graphql.FingerprintQueryInp
 
 	for _, f := range fps {
 		var i = &graphql.FingerprintQueryInput{}
+		// MD5 is left out: stash-box dropped MD5 support (stash-box#1040)
 		switch f.Type {
-		case models.FingerprintTypeMD5:
-			i.Algorithm = graphql.FingerprintAlgorithmMd5
-			i.Hash = f.String()
 		case models.FingerprintTypeOshash:
 			i.Algorithm = graphql.FingerprintAlgorithmOshash
 			i.Hash = f.String()
@@ -158,15 +156,16 @@ func (c Client) sceneFragmentToScrapedScene(ctx context.Context, s *graphql.Scen
 	stashID := s.ID
 
 	ss := &models.ScrapedScene{
-		Title:        s.Title,
-		Code:         s.Code,
-		Date:         s.Date,
-		Details:      s.Details,
-		Director:     s.Director,
-		URL:          findURL(s.Urls, "STUDIO"),
-		Duration:     s.Duration,
-		RemoteSiteID: &stashID,
-		Fingerprints: getFingerprints(s),
+		Title:          s.Title,
+		Code:           s.Code,
+		Date:           s.Date,
+		ProductionDate: s.ProductionDate,
+		Details:        s.Details,
+		Director:       s.Director,
+		URL:            findURL(s.Urls, "STUDIO"),
+		Duration:       s.Duration,
+		RemoteSiteID:   &stashID,
+		Fingerprints:   getFingerprints(s),
 		// Image
 		// stash_id
 	}
@@ -191,11 +190,7 @@ func (c Client) sceneFragmentToScrapedScene(ctx context.Context, s *graphql.Scen
 	}
 
 	if s.Studio != nil {
-		var err error
-		ss.Studio, err = c.resolveStudio(ctx, s.Studio)
-		if err != nil {
-			return nil, err
-		}
+		ss.Studio = studioFragmentToScrapedStudio(*s.Studio)
 	}
 
 	for _, p := range s.Performers {
@@ -293,6 +288,11 @@ func newSceneDraftInput(d SceneDraft, endpoint string) graphql.SceneDraftInput {
 		draft.Date = &v
 	}
 
+	if scene.ProductionDate != nil {
+		v := scene.ProductionDate.String()
+		draft.ProductionDate = &v
+	}
+
 	if d.Studio != nil {
 		studio := d.Studio
 
@@ -381,10 +381,8 @@ func fileFingerprintsToInputGraphQL(fps models.Fingerprints, duration int) []*gr
 		var i = &graphql.FingerprintInput{
 			Duration: duration,
 		}
+		// MD5 is left out: stash-box dropped MD5 support (stash-box#1040)
 		switch f.Type {
-		case models.FingerprintTypeMD5:
-			i.Algorithm = graphql.FingerprintAlgorithmMd5
-			i.Hash = f.String()
 		case models.FingerprintTypeOshash:
 			i.Algorithm = graphql.FingerprintAlgorithmOshash
 			i.Hash = f.String()

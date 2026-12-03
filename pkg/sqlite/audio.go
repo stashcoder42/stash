@@ -78,7 +78,6 @@ type audioQueryRow struct {
 	PrimaryFileID         null.Int    `db:"primary_file_id"`
 	PrimaryFileFolderPath zero.String `db:"primary_file_folder_path"`
 	PrimaryFileBasename   zero.String `db:"primary_file_basename"`
-	PrimaryFileOshash     zero.String `db:"primary_file_oshash"`
 	PrimaryFileChecksum   zero.String `db:"primary_file_checksum"`
 }
 
@@ -218,7 +217,6 @@ func (qb *AudioStore) selectDataset() *goqu.SelectDataset {
 	files := fileTableMgr.table
 	folders := folderTableMgr.table
 	checksum := fingerprintTableMgr.table.As("fingerprint_md5")
-	oshash := fingerprintTableMgr.table.As("fingerprint_oshash")
 
 	return dialect.From(table).LeftJoin(
 		audiosFilesJoinTable,
@@ -238,19 +236,12 @@ func (qb *AudioStore) selectDataset() *goqu.SelectDataset {
 			checksum.Col(fileIDColumn).Eq(audiosFilesJoinTable.Col(fileIDColumn)),
 			checksum.Col("type").Eq(models.FingerprintTypeMD5),
 		),
-	).LeftJoin(
-		oshash,
-		goqu.On(
-			oshash.Col(fileIDColumn).Eq(audiosFilesJoinTable.Col(fileIDColumn)),
-			oshash.Col("type").Eq(models.FingerprintTypeOshash),
-		),
 	).Select(
 		qb.table().All(),
 		audiosFilesJoinTable.Col(fileIDColumn).As("primary_file_id"),
 		folders.Col("path").As("primary_file_folder_path"),
 		files.Col("basename").As("primary_file_basename"),
 		checksum.Col("fingerprint").As("primary_file_checksum"),
-		oshash.Col("fingerprint").As("primary_file_oshash"),
 	)
 }
 
@@ -701,19 +692,6 @@ func (qb *AudioStore) FindByPath(ctx context.Context, p string) ([]*models.Audio
 	return ret, nil
 }
 
-func (qb *AudioStore) FindByPerformerID(ctx context.Context, performerID int) ([]*models.Audio, error) {
-	sq := dialect.From(audiosPerformersJoinTable).Select(audiosPerformersJoinTable.Col(audioIDColumn)).Where(
-		audiosPerformersJoinTable.Col(performerIDColumn).Eq(performerID),
-	)
-	ret, err := qb.findBySubquery(ctx, sq)
-
-	if err != nil {
-		return nil, fmt.Errorf("getting audios for performer %d: %w", performerID, err)
-	}
-
-	return ret, nil
-}
-
 func (qb *AudioStore) CountByPerformerID(ctx context.Context, performerID int) (int, error) {
 	joinTable := audiosPerformersJoinTable
 
@@ -891,14 +869,6 @@ func (qb *AudioStore) PlayDuration(ctx context.Context) (float64, error) {
 	}
 
 	return ret, nil
-}
-
-// TODO - currently only used by unit test
-func (qb *AudioStore) CountByStudioID(ctx context.Context, studioID int) (int, error) {
-	table := qb.table()
-
-	q := dialect.Select(goqu.COUNT("*")).From(table).Where(table.Col(studioIDColumn).Eq(studioID))
-	return count(ctx, q)
 }
 
 func (qb *AudioStore) All(ctx context.Context) ([]*models.Audio, error) {
@@ -1161,8 +1131,7 @@ func (qb *AudioStore) setAudioSort(query *queryBuilder, findFilter *models.FindF
 		addAudioFileTable()
 		query.sortAndPagination += getSort(sort, direction, audioFileTable)
 	case "filesize":
-		addFileTable()
-		query.sortAndPagination += getSort(sort, direction, fileTable)
+		query.sortAndPagination += getFileSizeSort(audioTable, audiosFilesTable, audioIDColumn, direction)
 	case "duration":
 		addAudioFileTable()
 		query.sortAndPagination += getSort(sort, direction, audioFileTable)

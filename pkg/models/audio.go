@@ -8,8 +8,6 @@ type AudioFilterType struct {
 	Title   *StringCriterionInput `json:"title"`
 	Code    *StringCriterionInput `json:"code"`
 	Details *StringCriterionInput `json:"details"`
-	// Filter by file oshash
-	Oshash *StringCriterionInput `json:"oshash"`
 	// Filter by file checksum
 	Checksum *StringCriterionInput `json:"checksum"`
 	// Filter by path
@@ -112,7 +110,6 @@ type AudioCreateInput struct {
 	Title        *string           `json:"title"`
 	Code         *string           `json:"code"`
 	Details      *string           `json:"details"`
-	URL          *string           `json:"url"`
 	Urls         []string          `json:"urls"`
 	Date         *string           `json:"date"`
 	Rating100    *int              `json:"rating100"`
@@ -137,11 +134,9 @@ type AudioUpdateInput struct {
 	Title            *string           `json:"title"`
 	Code             *string           `json:"code"`
 	Details          *string           `json:"details"`
-	URL              *string           `json:"url"`
 	Urls             []string          `json:"urls"`
 	Date             *string           `json:"date"`
 	Rating100        *int              `json:"rating100"`
-	OCounter         *int              `json:"o_counter"`
 	Organized        *bool             `json:"organized"`
 	StudioID         *string           `json:"studio_id"`
 	GalleryIds       []string          `json:"gallery_ids"`
@@ -152,7 +147,6 @@ type AudioUpdateInput struct {
 	CoverImage    *string  `json:"cover_image"`
 	ResumeTime    *float64 `json:"resume_time"`
 	PlayDuration  *float64 `json:"play_duration"`
-	PlayCount     *int     `json:"play_count"`
 	PrimaryFileID *string  `json:"primary_file_id"`
 	CustomFields  *CustomFieldsInput
 }

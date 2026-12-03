@@ -1319,16 +1319,17 @@ func makeScene(i int) *models.Scene {
 		URLs: models.NewRelatedStrings([]string{
 			getSceneEmptyString(i, urlField),
 		}),
-		Rating:       getIntPtr(rating),
-		Date:         getObjectDate(i),
-		StudioID:     studioID,
-		GalleryIDs:   models.NewRelatedIDs(gids),
-		PerformerIDs: models.NewRelatedIDs(pids),
-		TagIDs:       models.NewRelatedIDs(tids),
-		Groups:       models.NewRelatedGroups(groups),
-		StashIDs:     models.NewRelatedStashIDs(sceneStashIDs(i)),
-		PlayDuration: getPlayDuration(i),
-		ResumeTime:   getResumeTime(i),
+		Rating:         getIntPtr(rating),
+		Date:           getObjectDate(i),
+		ProductionDate: getObjectDate(i),
+		StudioID:       studioID,
+		GalleryIDs:     models.NewRelatedIDs(gids),
+		PerformerIDs:   models.NewRelatedIDs(pids),
+		TagIDs:         models.NewRelatedIDs(tids),
+		Groups:         models.NewRelatedGroups(groups),
+		StashIDs:       models.NewRelatedStashIDs(sceneStashIDs(i)),
+		PlayDuration:   getPlayDuration(i),
+		ResumeTime:     getResumeTime(i),
 	}
 }
 
