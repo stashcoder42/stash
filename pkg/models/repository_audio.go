@@ -36,7 +36,6 @@ type AudioQueryer interface {
 // AudioCounter provides methods to count audios.
 type AudioCounter interface {
 	Count(ctx context.Context) (int, error)
-	CountByPerformerID(ctx context.Context, performerID int) (int, error)
 	CountByFileID(ctx context.Context, fileID FileID) (int, error)
 	OCountByPerformerID(ctx context.Context, performerID int) (int, error)
 	OCountByGroupID(ctx context.Context, groupID int) (int, error)
