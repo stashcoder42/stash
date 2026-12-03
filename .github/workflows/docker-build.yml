@@ -10,7 +10,6 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  COMPILER_IMAGE: stashapp/compiler:12
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
 
@@ -31,6 +30,18 @@ jobs:
       uses: actions/setup-go@v5
       with:
         go-version-file: 'go.mod'
+
+    # Use the same compiler image as upstream's build.yml in this checkout,
+    # instead of pinning one here that drifts behind the go.mod Go floor.
+    - name: Read compiler image from build.yml
+      run: |
+        image=$(sed -nE "s/^[[:space:]]*COMPILER_IMAGE:[[:space:]]*['\"]?([^'\"[:space:]#]+)['\"]?.*$/\1/p" .github/workflows/build.yml | head -n 1)
+        if [ -z "$image" ]; then
+          echo "::error::COMPILER_IMAGE not found in .github/workflows/build.yml"
+          exit 1
+        fi
+        echo "Compiler image: $image"
+        echo "COMPILER_IMAGE=$image" >> "$GITHUB_ENV"
 
     - name: Pull compiler image
       run: docker pull $COMPILER_IMAGE
@@ -74,17 +85,15 @@ jobs:
     - name: Build UI
       run: docker exec -t build /bin/bash -c "make ui"
 
-    - name: Compile for Linux platforms
-      run: |
-        docker exec -t build /bin/bash -c "make build-cc-linux"
-        docker exec -t build /bin/bash -c "make build-cc-linux-arm64v8"
-        docker exec -t build /bin/bash -c "make build-cc-linux-arm32v7"
+    # After Build UI: the ui package embeds v2.5/build, so tests can't compile without it.
+    - name: Test
+      run: docker exec -t build /bin/bash -c "make test"
+
+    - name: Compile for Linux amd64
+      run: docker exec -t build /bin/bash -c "make build-cc-linux"
 
     - name: Cleanup build container
       run: docker rm -f -v build
-
-    - name: Set up QEMU
-      uses: docker/setup-qemu-action@v4
 
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v4
@@ -110,7 +119,7 @@ jobs:
       with:
         context: dist/
         file: docker/ci/x86_64/Dockerfile
-        platforms: linux/amd64,linux/arm64,linux/arm/v7
+        platforms: linux/amd64
         push: true
         tags: ${{ steps.meta.outputs.tags }}
         labels: ${{ steps.meta.outputs.labels }}
