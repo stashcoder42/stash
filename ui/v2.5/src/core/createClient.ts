@@ -69,6 +69,18 @@ const typePolicies: TypePolicies = {
       },
     },
   },
+  Audio: {
+    fields: {
+      studio: {
+        read: readDanglingNull,
+      },
+      // paths has no id; queue and detail queries select different fields,
+      // so merge them rather than letting Apollo warn about data loss
+      paths: {
+        merge: true,
+      },
+    },
+  },
   Image: {
     fields: {
       studio: {
@@ -103,7 +115,7 @@ const typePolicies: TypePolicies = {
 };
 
 const possibleTypes = {
-  BaseFile: ["VideoFile", "ImageFile", "GalleryFile"],
+  BaseFile: ["VideoFile", "ImageFile", "GalleryFile", "AudioFile"],
   VisualFile: ["VideoFile", "ImageFile"],
 };
 

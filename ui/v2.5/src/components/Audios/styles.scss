@@ -89,6 +89,11 @@ $audioTabWidth: 450px;
 }
 
 .audio-card {
+  // the specs overlay is absolutely positioned within the thumbnail
+  .audio-section {
+    position: relative;
+  }
+
   .audio-specs-overlay {
     transition: opacity 0.5s;
   }

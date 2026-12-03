@@ -298,6 +298,11 @@ export const AudioPlayer: React.FC<IAudioPlayerProps> = PatchComponent(
       if (loadedAudioId.current === audio.id) return;
       loadedAudioId.current = audio.id;
 
+      // re-arm the autoplay effect, which only fires on a false -> true
+      // transition of ready, and drop the previous audio's activity
+      setReady(false);
+      player.trackActivity().reset();
+
       if (!source) {
         player.reset();
         return;
