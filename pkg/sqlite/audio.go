@@ -1161,8 +1161,7 @@ func (qb *AudioStore) setAudioSort(query *queryBuilder, findFilter *models.FindF
 		addAudioFileTable()
 		query.sortAndPagination += getSort(sort, direction, audioFileTable)
 	case "filesize":
-		addFileTable()
-		query.sortAndPagination += getSort(sort, direction, fileTable)
+		query.sortAndPagination += getFileSizeSort(audioTable, audiosFilesTable, audioIDColumn, direction)
 	case "duration":
 		addAudioFileTable()
 		query.sortAndPagination += getSort(sort, direction, audioFileTable)

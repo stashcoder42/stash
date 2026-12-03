@@ -39,6 +39,7 @@ type FileFilterType struct {
 	AudiosFilter    *AudioFilterType                 `json:"audios_filter"`
 	ImagesFilter    *ImageFilterType                 `json:"images_filter"`
 	GalleriesFilter *GalleryFilterType               `json:"galleries_filter"`
+	MissingSince    *TimestampCriterionInput         `json:"missing_since"`
 	CreatedAt       *TimestampCriterionInput         `json:"created_at"`
 	UpdatedAt       *TimestampCriterionInput         `json:"updated_at"`
 }
