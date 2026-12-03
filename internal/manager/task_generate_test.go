@@ -2,14 +2,18 @@ package manager
 
 import (
 	"context"
+	"path/filepath"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
+	"github.com/stretchr/testify/require"
 
 	"github.com/stashapp/stash/internal/manager/config"
+	"github.com/stashapp/stash/pkg/audio"
 	"github.com/stashapp/stash/pkg/models"
 	"github.com/stashapp/stash/pkg/models/mocks"
+	"github.com/stashapp/stash/pkg/models/paths"
 )
 
 // Each generate option must queue its task and count it under its own total (#7341).
@@ -74,6 +78,49 @@ func TestGenerateJobQueuesTaskPerOption(t *testing.T) {
 					assert.Equal(t, tt.input.MarkerScreenshots, m.Screenshot, "marker Screenshot")
 				}
 			}
+		})
+	}
+}
+
+// The audio peaks option queues a peaks task per audio that has a checksum,
+// skips audios that already have peaks, and only counts what it queues.
+func TestGenerateJobQueuesAudioPeaks(t *testing.T) {
+	dir := t.TempDir()
+	p := paths.NewPaths(filepath.Join(dir, "generated"), filepath.Join(dir, "blobs"))
+
+	oldInstance := instance
+	instance = &Manager{Paths: &p}
+	t.Cleanup(func() { instance = oldInstance })
+
+	existing := &models.Audio{ID: 1, Path: "has-peaks.mp3", Checksum: "aaa"}
+	require.NoError(t, audio.WritePeaks(p.Audio.GetPeaksPath(existing.Checksum), &audio.Peaks{}))
+	missing := &models.Audio{ID: 2, Path: "no-peaks.mp3", Checksum: "bbb"}
+	noChecksum := &models.Audio{ID: 3, Path: "no-checksum.mp3"}
+
+	audios := []*models.Audio{existing, missing, noChecksum}
+
+	tests := []struct {
+		name      string
+		input     GenerateMetadataInput
+		overwrite bool
+		want      totalsGenerate
+	}{
+		{"off", GenerateMetadataInput{}, false, totalsGenerate{}},
+		{"missing only", GenerateMetadataInput{AudioPeaks: true}, false, totalsGenerate{audioPeaks: 1, tasks: 1}},
+		{"overwrite", GenerateMetadataInput{AudioPeaks: true}, true, totalsGenerate{audioPeaks: 2, tasks: 2}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			j := &GenerateJob{input: tt.input, overwrite: tt.overwrite}
+			queue := make(chan Task, 10)
+
+			for _, a := range audios {
+				j.queueAudioJob(a, queue)
+			}
+
+			assert.Equal(t, tt.want, j.totals)
+			assert.Len(t, queue, tt.want.tasks)
 		})
 	}
 }

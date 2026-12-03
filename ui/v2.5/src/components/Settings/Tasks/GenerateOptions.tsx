@@ -7,7 +7,7 @@ import {
 } from "../GeneratePreviewOptions";
 
 interface IGenerateOptions {
-  type?: "scene" | "image" | "gallery";
+  type?: "scene" | "image" | "gallery" | "audio";
   selection?: boolean;
   options: GQL.GenerateMetadataInput;
   setOptions: (s: GQL.GenerateMetadataInput) => void;
@@ -28,6 +28,7 @@ export const GenerateOptions: React.FC<IGenerateOptions> = ({
 
   const showSceneOptions = !type || type === "scene";
   const showImageOptions = !type || type === "image" || type === "gallery";
+  const showAudioOptions = !type || type === "audio";
 
   return (
     <>
@@ -175,6 +176,15 @@ export const GenerateOptions: React.FC<IGenerateOptions> = ({
             onChange={(v) => setOptions({ imagePhashes: v })}
           />
         </>
+      )}
+      {showAudioOptions && (
+        <BooleanSetting
+          id="audio-peaks-task"
+          checked={options.audioPeaks ?? false}
+          headingID="dialogs.scene_gen.audio_peaks"
+          tooltipID="dialogs.scene_gen.audio_peaks_tooltip"
+          onChange={(v) => setOptions({ audioPeaks: v })}
+        />
       )}
       <BooleanSetting
         id="overwrite"

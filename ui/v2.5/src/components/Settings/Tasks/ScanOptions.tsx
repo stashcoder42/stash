@@ -20,6 +20,7 @@ export const ScanOptions: React.FC<IScanOptions> = ({
     scanGenerateThumbnails,
     scanGenerateImagePhashes,
     scanGenerateClipPreviews,
+    scanGenerateAudioPeaks,
     rescan,
   } = options;
 
@@ -85,6 +86,12 @@ export const ScanOptions: React.FC<IScanOptions> = ({
         checked={scanGenerateClipPreviews ?? false}
         headingID="config.tasks.generate_clip_previews_during_scan"
         onChange={(v) => setOptions({ scanGenerateClipPreviews: v })}
+      />
+      <BooleanSetting
+        id="scan-generate-audio-peaks"
+        checked={scanGenerateAudioPeaks ?? false}
+        headingID="config.tasks.generate_audio_peaks_during_scan"
+        onChange={(v) => setOptions({ scanGenerateAudioPeaks: v })}
       />
       <BooleanSetting
         id="force-rescan"

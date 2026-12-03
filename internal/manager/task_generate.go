@@ -7,6 +7,7 @@ import (
 
 	"github.com/remeh/sizedwaitgroup"
 	"github.com/stashapp/stash/internal/manager/config"
+	"github.com/stashapp/stash/pkg/audio"
 	"github.com/stashapp/stash/pkg/image"
 	"github.com/stashapp/stash/pkg/job"
 	"github.com/stashapp/stash/pkg/logger"
@@ -33,6 +34,7 @@ type GenerateMetadataInput struct {
 	InteractiveHeatmapsSpeeds bool `json:"interactiveHeatmapsSpeeds"`
 	ClipPreviews              bool `json:"clipPreviews"`
 	ImageThumbnails           bool `json:"imageThumbnails"`
+	AudioPeaks                bool `json:"audioPeaks"`
 	// scene ids to generate for
 	SceneIDs []string `json:"sceneIDs"`
 	// marker ids to generate for
@@ -41,6 +43,8 @@ type GenerateMetadataInput struct {
 	ImageIDs []string `json:"imageIDs"`
 	// gallery ids to generate for
 	GalleryIDs []string `json:"galleryIDs"`
+	// audio ids to generate for
+	AudioIDs []string `json:"audioIDs"`
 	// overwrite existing media
 	Overwrite bool `json:"overwrite"`
 	// paths to run generate on, in addition to the other ID lists
@@ -84,6 +88,7 @@ type totalsGenerate struct {
 	interactiveHeatmapSpeeds int64
 	clipPreviews             int64
 	imageThumbnails          int64
+	audioPeaks               int64
 
 	tasks int
 }
@@ -122,6 +127,10 @@ func (j *GenerateJob) Execute(ctx context.Context, progress *job.Progress) error
 		if err != nil {
 			logger.Error(err.Error())
 		}
+		audioIDs, err := stringslice.StringSliceToIntSlice(j.input.AudioIDs)
+		if err != nil {
+			logger.Error(err.Error())
+		}
 
 		g := &generate.Generator{
 			Encoder:      instance.FFMpeg,
@@ -139,6 +148,7 @@ func (j *GenerateJob) Execute(ctx context.Context, progress *job.Progress) error
 				len(j.input.MarkerIDs) == 0 &&
 				len(j.input.ImageIDs) == 0 &&
 				len(j.input.GalleryIDs) == 0 &&
+				len(j.input.AudioIDs) == 0 &&
 				len(j.input.Paths) == 0 {
 
 				j.queueTasks(ctx, g, nil, queue)
@@ -191,6 +201,16 @@ func (j *GenerateJob) Execute(ctx context.Context, progress *job.Progress) error
 					}
 				}
 
+				if len(j.input.AudioIDs) > 0 {
+					audios, err := r.Audio.FindMany(ctx, audioIDs)
+					if err != nil {
+						return err
+					}
+					for _, a := range audios {
+						j.queueAudioJob(a, queue)
+					}
+				}
+
 				if len(j.input.Paths) > 0 {
 					paths := filterStashPaths(j.input.Paths)
 					j.queueTasks(ctx, g, paths, queue)
@@ -237,6 +257,9 @@ func (j *GenerateJob) Execute(ctx context.Context, progress *job.Progress) error
 		}
 		if j.input.ImageThumbnails {
 			logMsg += fmt.Sprintf(" %d image thumbnails", totals.imageThumbnails)
+		}
+		if j.input.AudioPeaks {
+			logMsg += fmt.Sprintf(" %d audio peaks", totals.audioPeaks)
 		}
 		if logMsg == "Generating" {
 			logMsg = "Nothing selected to generate"
@@ -295,6 +318,54 @@ func (j *GenerateJob) queueTasks(ctx context.Context, g *generate.Generator, pat
 
 	j.queueScenesTasks(ctx, g, paths, queue)
 	j.queueImagesTasks(ctx, g, paths, queue)
+	j.queueAudiosTasks(ctx, paths, queue)
+}
+
+func (j *GenerateJob) queueAudiosTasks(ctx context.Context, paths []string, queue chan<- Task) {
+	const batchSize = 1000
+
+	findFilter := models.BatchFindFilter(batchSize)
+	audioFilter := audio.FilterFromPaths(paths)
+
+	r := j.repository
+
+	for more := j.input.AudioPeaks; more; {
+		if job.IsCancelled(ctx) {
+			return
+		}
+
+		audios, err := audio.Query(ctx, r.Audio, audioFilter, findFilter)
+		if err != nil {
+			logger.Errorf("Error encountered queuing audios to generate: %s", err.Error())
+			return
+		}
+
+		for _, a := range audios {
+			if job.IsCancelled(ctx) {
+				return
+			}
+
+			j.queueAudioJob(a, queue)
+		}
+
+		if len(audios) != batchSize {
+			more = false
+		} else {
+			*findFilter.Page++
+		}
+	}
+}
+
+func (j *GenerateJob) queueAudioJob(a *models.Audio, queue chan<- Task) {
+	if j.input.AudioPeaks {
+		task := newGenerateAudioPeaksTask(*a, j.overwrite)
+
+		if task.required() {
+			j.totals.audioPeaks++
+			j.totals.tasks++
+			queue <- task
+		}
+	}
 }
 
 func (j *GenerateJob) queueScenesTasks(ctx context.Context, g *generate.Generator, paths []string, queue chan<- Task) {

@@ -12,6 +12,7 @@ import (
 	"github.com/stashapp/stash/internal/static"
 	"github.com/stashapp/stash/pkg/logger"
 	"github.com/stashapp/stash/pkg/models"
+	"github.com/stashapp/stash/pkg/models/paths"
 	"github.com/stashapp/stash/pkg/utils"
 )
 
@@ -26,6 +27,7 @@ type audioRoutes struct {
 	routes
 	audioFinder AudioFinder
 	fileGetter  models.FileGetter
+	paths       *paths.Paths
 }
 
 func (rs audioRoutes) Routes() chi.Router {
@@ -35,6 +37,7 @@ func (rs audioRoutes) Routes() chi.Router {
 		r.Use(rs.AudioCtx)
 
 		r.Get("/screenshot", rs.Screenshot)
+		r.Get("/peaks", rs.Peaks)
 
 		// streaming endpoints
 		r.Get("/stream", rs.StreamDirect)
@@ -57,6 +60,18 @@ func (rs audioRoutes) Screenshot(w http.ResponseWriter, r *http.Request) {
 		AudioCoverGetter: rs.audioFinder,
 	}
 	ss.ServeScreenshot(audio, w, r)
+}
+
+// Peaks serves the generated waveform peaks JSON of the audio's primary
+// file, or 404 if they have not been generated.
+func (rs audioRoutes) Peaks(w http.ResponseWriter, r *http.Request) {
+	audio := r.Context().Value(audioKey).(*models.Audio)
+	if audio.Checksum == "" {
+		http.Error(w, http.StatusText(http.StatusNotFound), http.StatusNotFound)
+		return
+	}
+
+	utils.ServeStaticFile(w, r, rs.paths.Audio.GetPeaksPath(audio.Checksum))
 }
 
 func (rs audioRoutes) StreamDirect(w http.ResponseWriter, r *http.Request) {

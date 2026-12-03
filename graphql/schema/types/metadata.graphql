@@ -17,6 +17,8 @@ input GenerateMetadataInput {
   imagePhashes: Boolean
   imageThumbnails: Boolean
   clipPreviews: Boolean
+  "Generate audio waveform peaks"
+  audioPeaks: Boolean
 
   "scene ids to generate for"
   sceneIDs: [ID!]
@@ -26,6 +28,8 @@ input GenerateMetadataInput {
   imageIDs: [ID!]
   "gallery ids to generate for"
   galleryIDs: [ID!]
+  "audio ids to generate for"
+  audioIDs: [ID!]
   "paths to run generate on, in addition to the other ID lists"
   paths: [String!]
 
@@ -60,6 +64,7 @@ type GenerateMetadataOptions {
   interactiveHeatmapsSpeeds: Boolean
   imageThumbnails: Boolean
   clipPreviews: Boolean
+  audioPeaks: Boolean
 }
 
 type GeneratePreviewOptions {
@@ -102,6 +107,8 @@ input ScanMetadataInput {
   scanGenerateThumbnails: Boolean
   "Generate image clip previews during scan"
   scanGenerateClipPreviews: Boolean
+  "Generate audio waveform peaks during scan"
+  scanGenerateAudioPeaks: Boolean
 
   "Filter options for the scan"
   filter: ScanMetaDataFilterInput
@@ -144,6 +151,8 @@ input ScanFileInput {
   generateThumbnails: GenerateTiming
   "Generate image clip previews during scan"
   generateClipPreviews: GenerateTiming
+  "Generate audio waveform peaks during scan"
+  generateAudioPeaks: GenerateTiming
 }
 
 type ScanMetadataOptions {
@@ -165,6 +174,8 @@ type ScanMetadataOptions {
   scanGenerateThumbnails: Boolean!
   "Generate image clip previews during scan"
   scanGenerateClipPreviews: Boolean!
+  "Generate audio waveform peaks during scan"
+  scanGenerateAudioPeaks: Boolean!
 }
 
 input VerifyPathsInput {

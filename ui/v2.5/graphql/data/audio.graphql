@@ -26,6 +26,7 @@ fragment AudioData on Audio {
     screenshot
     stream
     stream_mime_type
+    peaks
   }
 
   galleries {

@@ -575,6 +575,7 @@
         "generating_from_paths": "Generating for scenes from the following paths",
         "generating_scenes": "Generating for {num} {scene}"
       },
+      "generate_audio_peaks_during_scan": "Generate audio waveform peaks",
       "generate_clip_previews_during_scan": "Generate previews for image clips",
       "generate_desc": "Generate supporting image, sprite, video, vtt and other files.",
       "generate_image_phashes_during_scan": "Generate image perceptual hashes",
@@ -1088,6 +1089,8 @@
       "destination": "Reassign to"
     },
     "scene_gen": {
+      "audio_peaks": "Audio waveform peaks",
+      "audio_peaks_tooltip": "Precomputed waveform data so the audio player can draw a waveform without decoding the whole file",
       "clip_previews": "Image clip previews",
       "covers": "Scene covers",
       "force_transcodes": "Force Transcode generation",

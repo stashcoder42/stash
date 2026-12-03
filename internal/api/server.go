@@ -377,6 +377,7 @@ func (s *Server) getAudioRoutes() chi.Router {
 		routes:      routes{txnManager: repo.TxnManager},
 		audioFinder: repo.Audio,
 		fileGetter:  repo.File,
+		paths:       s.manager.Paths,
 	}.Routes()
 }
 

@@ -121,6 +121,9 @@ func (s *Manager) RefreshConfig() {
 		if err := fsutil.EnsureDir(s.Paths.Generated.InteractiveHeatmap); err != nil {
 			logger.Warnf("could not create interactive heatmaps directory: %v", err)
 		}
+		if err := fsutil.EnsureDir(s.Paths.Generated.AudioPeaks); err != nil {
+			logger.Warnf("could not create audio peaks directory: %v", err)
+		}
 
 		s.ImageThumbnailGenerateWaitGroup.Size = cfg.GetParallelTasksWithAutoDetection()
 	}

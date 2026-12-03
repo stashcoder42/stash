@@ -19,6 +19,8 @@ type ScanMetadataOptions struct {
 	ScanGenerateThumbnails bool `json:"scanGenerateThumbnails"`
 	// Generate image thumbnails during scan
 	ScanGenerateClipPreviews bool `json:"scanGenerateClipPreviews"`
+	// Generate audio waveform peaks during scan
+	ScanGenerateAudioPeaks bool `json:"scanGenerateAudioPeaks"`
 }
 
 type AutoTagMetadataOptions struct {
