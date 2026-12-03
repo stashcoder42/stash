@@ -32,7 +32,7 @@ type Audio {
   "The number of times an audio has been played"
   play_count: Int
 
-  "Times a audio was played"
+  "Times an audio was played"
   play_history: [Time!]!
   "Times the o counter was incremented"
   o_history: [Time!]!
@@ -98,9 +98,9 @@ input AudioUpdateInput {
   "This should be a URL or a base64 encoded data URL"
   cover_image: String
 
-  "The time index a audio was left at"
+  "The time index an audio was left at"
   resume_time: Float
-  "The total time a audio has spent playing"
+  "The total time an audio has spent playing"
   play_duration: Float
 
   primary_file_id: ID
