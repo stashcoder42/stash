@@ -1,6 +1,8 @@
 type AudioPathsType {
   screenshot: String # Resolver
   stream: String # Resolver
+  "Mime type of the stream, taken from the primary file's container"
+  stream_mime_type: String # Resolver
 }
 
 type AudioGroup {
@@ -44,9 +46,6 @@ type Audio {
   performers: [Performer!]!
 
   custom_fields: Map!
-
-  "Return valid stream paths"
-  audioStreams: [AudioStreamEndpoint!]!
 }
 
 input AudioGroupInput {
@@ -142,12 +141,6 @@ type FindAudiosResultType {
   "Total file size in bytes"
   filesize: Float!
   audios: [Audio!]!
-}
-
-type AudioStreamEndpoint {
-  url: String!
-  mime_type: String
-  label: String
 }
 
 input AssignAudioFileInput {

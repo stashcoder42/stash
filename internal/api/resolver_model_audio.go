@@ -121,10 +121,21 @@ func (r *audioResolver) Paths(ctx context.Context, obj *models.Audio) (*AudioPat
 
 	screenshotPath := builder.GetScreenshotURL()
 
-	return &AudioPathsType{
+	ret := &AudioPathsType{
 		Screenshot: &screenshotPath,
 		Stream:     &streamPath,
-	}, nil
+	}
+
+	primaryFile, err := r.getPrimaryFile(ctx, obj)
+	if err != nil {
+		return nil, err
+	}
+	if primaryFile != nil {
+		mimeType := manager.AudioMimeType(primaryFile)
+		ret.StreamMimeType = &mimeType
+	}
+
+	return ret, nil
 }
 
 func (r *audioResolver) Studio(ctx context.Context, obj *models.Audio) (ret *models.Studio, err error) {
@@ -206,22 +217,6 @@ func (r *audioResolver) Performers(ctx context.Context, obj *models.Audio) (ret 
 	var errs []error
 	ret, errs = loaders.From(ctx).PerformerByID.LoadAll(obj.PerformerIDs.List())
 	return ret, firstError(errs)
-}
-
-func (r *audioResolver) AudioStreams(ctx context.Context, obj *models.Audio) ([]*manager.AudioStreamEndpoint, error) {
-	// load the primary file into the audio
-	_, err := r.getPrimaryFile(ctx, obj)
-	if err != nil {
-		return nil, err
-	}
-
-	config := manager.GetInstance().Config
-
-	baseURL, _ := ctx.Value(BaseURLCtxKey).(string)
-	builder := urlbuilders.NewAudioURLBuilder(baseURL, obj)
-	apiKey := config.GetAPIKey()
-
-	return manager.GetAudioStreamPaths(obj, builder.GetStreamURL(apiKey))
 }
 
 func (r *audioResolver) Urls(ctx context.Context, obj *models.Audio) ([]string, error) {
