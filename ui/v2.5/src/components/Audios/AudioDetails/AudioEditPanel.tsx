@@ -32,6 +32,11 @@ import {
   formatCustomFieldInput,
 } from "src/components/Shared/CustomFields";
 import cloneDeep from "lodash-es/cloneDeep";
+import {
+  queryScrapeAudioURL,
+  useListAudioScrapers,
+} from "src/core/StashService";
+import { AudioScrapeDialog } from "./AudioScrapeDialog";
 
 interface IProps {
   audio: Partial<GQL.AudioDataFragment>;
@@ -42,8 +47,9 @@ interface IProps {
   onDelete?: () => void;
 }
 
-// NOTE - audio has no scrapers, no stash-ids and no cover generation, so the
-// scrape menus and generate-thumbnail actions from SceneEditPanel are omitted.
+// NOTE - audio supports URL scraping only. It has no fragment or stash-box
+// scrapers, no stash-ids and no cover generation, so the scrape menus and
+// generate-thumbnail actions from SceneEditPanel are omitted.
 export const AudioEditPanel: React.FC<IProps> = ({
   audio,
   initialCoverImage,
@@ -85,6 +91,10 @@ export const AudioEditPanel: React.FC<IProps> = ({
 
   // Network state
   const [isLoading, setIsLoading] = useState(false);
+
+  const scrapers = useListAudioScrapers();
+  const [scrapedAudio, setScrapedAudio] =
+    useState<GQL.ScrapedAudioDataFragment | null>();
 
   const schema = yup.object({
     title: yup.string().ensure(),
@@ -158,8 +168,9 @@ export const AudioEditPanel: React.FC<IProps> = ({
     onSubmit: submit,
   });
 
-  const { tagsControl } = useTagsEdit(audio.tags, (ids) =>
-    formik.setFieldValue("tag_ids", ids)
+  const { tags, updateTagsStateFromScraper, tagsControl } = useTagsEdit(
+    audio.tags,
+    (ids) => formik.setFieldValue("tag_ids", ids)
   );
 
   const coverImagePreview = useMemo(() => {
@@ -261,6 +272,94 @@ export const AudioEditPanel: React.FC<IProps> = ({
       );
     }
   }, [coverImagePreview, intl]);
+
+  function urlScrapable(scrapedUrl: string): boolean {
+    return (scrapers?.data?.listScrapers ?? []).some((s) =>
+      (s?.audio?.urls ?? []).some((u) => scrapedUrl.includes(u))
+    );
+  }
+
+  function updateAudioFromScrapedAudio(
+    audioData: GQL.ScrapedAudioDataFragment
+  ) {
+    if (audioData.title) {
+      formik.setFieldValue("title", audioData.title);
+    }
+
+    if (audioData.code) {
+      formik.setFieldValue("code", audioData.code);
+    }
+
+    if (audioData.details) {
+      formik.setFieldValue("details", audioData.details);
+    }
+
+    if (audioData.date) {
+      formik.setFieldValue("date", audioData.date);
+    }
+
+    if (audioData.urls) {
+      formik.setFieldValue("urls", audioData.urls);
+    }
+
+    if (audioData.studio?.stored_id) {
+      onSetStudio({
+        id: audioData.studio.stored_id,
+        name: audioData.studio.name ?? "",
+        aliases: [],
+      });
+    }
+
+    if (audioData.performers?.length) {
+      const idPerfs = audioData.performers.filter((p) => {
+        return p.stored_id !== undefined && p.stored_id !== null;
+      });
+
+      if (idPerfs.length > 0) {
+        onSetPerformers(
+          idPerfs.map((p) => {
+            return {
+              id: p.stored_id!,
+              name: p.name ?? "",
+              alias_list: [],
+            };
+          })
+        );
+      }
+    }
+
+    updateTagsStateFromScraper(audioData.tags ?? undefined);
+
+    if (audioData.image) {
+      // image is a base64 string
+      formik.setFieldValue("cover_image", audioData.image);
+    }
+  }
+
+  function onScrapeDialogClosed(data?: GQL.ScrapedAudioDataFragment) {
+    if (data) {
+      updateAudioFromScrapedAudio(data);
+    }
+    setScrapedAudio(undefined);
+  }
+
+  async function onScrapeAudioURL(url: string) {
+    if (!url) {
+      return;
+    }
+    setIsLoading(true);
+    try {
+      const result = await queryScrapeAudioURL(url);
+      if (!result.data?.scrapeAudioURL) {
+        return;
+      }
+      setScrapedAudio(result.data.scrapeAudioURL);
+    } catch (e) {
+      Toast.error(e);
+    } finally {
+      setIsLoading(false);
+    }
+  }
 
   if (isLoading) return <LoadingIndicator />;
 
@@ -377,12 +476,38 @@ export const AudioEditPanel: React.FC<IProps> = ({
     return renderInputField("details", "textarea", "details", props);
   }
 
+  function maybeRenderScrapeDialog() {
+    if (!scrapedAudio) {
+      return;
+    }
+
+    const currentAudio = {
+      id: audio.id!,
+      ...formik.values,
+    };
+
+    return (
+      <AudioScrapeDialog
+        audio={currentAudio}
+        audioStudio={studio}
+        audioTags={tags}
+        audioPerformers={performers}
+        scraped={scrapedAudio}
+        onClose={(data) => {
+          onScrapeDialogClosed(data);
+        }}
+      />
+    );
+  }
+
   return (
     <div id="audio-edit-details">
       <Prompt
         when={formik.dirty}
         message={intl.formatMessage({ id: "dialogs.unsaved_changes" })}
       />
+
+      {maybeRenderScrapeDialog()}
 
       <Form noValidate onSubmit={formik.handleSubmit}>
         <Row className="form-container edit-buttons-container px-3 pt-3">
@@ -415,7 +540,13 @@ export const AudioEditPanel: React.FC<IProps> = ({
             {renderInputField("title")}
             {renderInputField("code", "text", "audio_code")}
 
-            {renderURLListField("urls", undefined, undefined, "urls", urlProps)}
+            {renderURLListField(
+              "urls",
+              onScrapeAudioURL,
+              urlScrapable,
+              "urls",
+              urlProps
+            )}
 
             {renderDateField("date")}
 
