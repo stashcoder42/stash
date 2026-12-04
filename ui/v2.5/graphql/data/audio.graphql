@@ -28,6 +28,10 @@ fragment AudioData on Audio {
     stream_mime_type
   }
 
+  galleries {
+    ...SlimGalleryData
+  }
+
   studio {
     ...SlimStudioData
   }

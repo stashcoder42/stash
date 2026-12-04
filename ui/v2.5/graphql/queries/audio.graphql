@@ -5,6 +5,8 @@ query FindAudios(
 ) {
   findAudios(filter: $filter, audio_filter: $audio_filter, ids: $ids) {
     count
+    duration
+    filesize
     audios {
       ...SlimAudioData
     }
@@ -24,5 +26,26 @@ query FindAudiosMetadata(
 query FindAudio($id: ID!, $checksum: String) {
   findAudio(id: $id, checksum: $checksum) {
     ...AudioData
+  }
+}
+
+query FindAudiosForSelect(
+  $filter: FindFilterType
+  $audio_filter: AudioFilterType
+  $ids: [ID!]
+) {
+  findAudios(filter: $filter, audio_filter: $audio_filter, ids: $ids) {
+    count
+    audios {
+      ...SelectAudioData
+    }
+  }
+}
+
+query FindFullAudios($ids: [ID!]) {
+  findAudios(ids: $ids) {
+    audios {
+      ...AudioData
+    }
   }
 }
