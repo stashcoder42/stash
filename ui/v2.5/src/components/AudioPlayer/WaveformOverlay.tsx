@@ -108,6 +108,7 @@ export const WaveformOverlay: React.FC<IWaveformOverlayProps> = ({
     if (!container || !media) return;
 
     let ws: WaveSurfer | undefined;
+    let raisedPreload = false;
     try {
       // No `url` is passed: WaveSurfer then uses the media element's own src,
       // so it never resets the source video.js loaded. With peaks it fetches
@@ -132,6 +133,23 @@ export const WaveformOverlay: React.FC<IWaveformOverlayProps> = ({
           : { duration }),
       });
 
+      // A seek made before playback has started lands while the element
+      // still has no metadata (preload is "none"), so the browser only
+      // records it as the start position and video.js keeps showing 0:00.
+      // Raising preload to "metadata" on the first such interaction lets
+      // the browser read the header, apply the pending seek and fire the
+      // events video.js updates its control bar from, without fetching the
+      // whole file.
+      ws.on("interaction", () => {
+        if (
+          media.readyState === HTMLMediaElement.HAVE_NOTHING &&
+          media.preload === "none"
+        ) {
+          media.preload = "metadata";
+          raisedPreload = true;
+        }
+      });
+
       ws.on("error", (err) => {
         // a waveform failure must not take the player down with it
         // eslint-disable-next-line no-console
@@ -146,6 +164,9 @@ export const WaveformOverlay: React.FC<IWaveformOverlayProps> = ({
     return () => {
       // with external media, destroy leaves the element to video.js
       ws?.destroy();
+      // the element outlives this overlay; put back the player's "none" so
+      // the next audio loaded into it does not preload either
+      if (raisedPreload) media.preload = "none";
     };
   }, [source, duration, getMediaElement, height]);
 
