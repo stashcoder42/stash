@@ -692,13 +692,6 @@ func (qb *AudioStore) FindByPath(ctx context.Context, p string) ([]*models.Audio
 	return ret, nil
 }
 
-func (qb *AudioStore) CountByPerformerID(ctx context.Context, performerID int) (int, error) {
-	joinTable := audiosPerformersJoinTable
-
-	q := dialect.Select(goqu.COUNT("*")).From(joinTable).Where(joinTable.Col(performerIDColumn).Eq(performerID))
-	return count(ctx, q)
-}
-
 func (qb *AudioStore) OCountByPerformerID(ctx context.Context, performerID int) (int, error) {
 	table := qb.table()
 	joinTable := audiosPerformersJoinTable

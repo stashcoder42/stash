@@ -548,6 +548,16 @@ func fileToJSON(f models.File) jsonschema.DirEntry {
 			Interactive:      ff.Interactive,
 			InteractiveSpeed: ff.InteractiveSpeed,
 		}
+	case *models.AudioFile:
+		base.Type = jsonschema.DirEntryTypeAudio
+		return jsonschema.AudioFile{
+			BaseFile:   &base,
+			Format:     ff.Format,
+			Duration:   ff.Duration,
+			AudioCodec: ff.AudioCodec,
+			SampleRate: ff.SampleRate,
+			BitRate:    ff.BitRate,
+		}
 	case *models.ImageFile:
 		base.Type = jsonschema.DirEntryTypeImage
 		return jsonschema.ImageFile{
