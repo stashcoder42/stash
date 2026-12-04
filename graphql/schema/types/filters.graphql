@@ -560,6 +560,8 @@ input GalleryFilterType {
   has_chapters: String
   "Filter to only include galleries with these scenes"
   scenes: MultiCriterionInput
+  "Filter to only include galleries with these audios"
+  audios: MultiCriterionInput
   "Filter to only include galleries with this studio"
   studios: HierarchicalMultiCriterionInput
   "Filter to only include galleries with these tags"
@@ -593,6 +595,8 @@ input GalleryFilterType {
 
   "Filter by related scenes that meet this criteria"
   scenes_filter: SceneFilterType
+  "Filter by related audios that meet this criteria"
+  audios_filter: AudioFilterType
   "Filter by related images that meet this criteria"
   images_filter: ImageFilterType
   "Filter by related performers that meet this criteria"
@@ -779,6 +783,70 @@ input ImageFilterType {
   custom_fields: [CustomFieldCriterionInput!]
 }
 
+input AudioFilterType {
+  AND: AudioFilterType
+  OR: AudioFilterType
+  NOT: AudioFilterType
+
+  id: IntCriterionInput
+  title: StringCriterionInput
+  code: StringCriterionInput
+  details: StringCriterionInput
+
+  "Filter by file checksum"
+  checksum: StringCriterionInput
+  path: StringCriterionInput
+  file_count: IntCriterionInput
+  # rating expressed as 1-100
+  rating100: IntCriterionInput
+  organized: Boolean
+  o_counter: IntCriterionInput
+  sample_rate: IntCriterionInput
+  bitrate: IntCriterionInput
+  audio_codec: StringCriterionInput
+  "Filter by duration (in seconds)"
+  duration: IntCriterionInput
+  "Filter to only include audios missing this property"
+  is_missing: String
+  studios: HierarchicalMultiCriterionInput
+  groups: HierarchicalMultiCriterionInput
+  galleries: MultiCriterionInput
+  tags: HierarchicalMultiCriterionInput
+  tag_count: IntCriterionInput
+  "Filter to only include audios with performers with these tags"
+  performer_tags: HierarchicalMultiCriterionInput
+  "Filter audios that have performers that have been favorited"
+  performer_favorite: Boolean
+  "Filter audios by performer age at time of audio"
+  performer_age: IntCriterionInput
+  performers: MultiCriterionInput
+  performer_count: IntCriterionInput
+  url: StringCriterionInput
+  resume_time: IntCriterionInput
+  play_count: IntCriterionInput
+  "Filter by play duration (in seconds)"
+  play_duration: IntCriterionInput
+  last_played_at: TimestampCriterionInput
+  date: DateCriterionInput
+  created_at: TimestampCriterionInput
+  updated_at: TimestampCriterionInput
+
+  "Filter by related performers that meet this criteria"
+  performers_filter: PerformerFilterType
+  "Filter by related studios that meet this criteria"
+  studios_filter: StudioFilterType
+  "Filter by related tags that meet this criteria"
+  tags_filter: TagFilterType
+  "Filter by related groups that meet this criteria"
+  groups_filter: GroupFilterType
+  "Filter by related galleries that meet this criteria"
+  galleries_filter: GalleryFilterType
+  "Filter by related files that meet this criteria"
+  files_filter: FileFilterType
+
+  custom_fields: [CustomFieldCriterionInput!]
+}
+
 input FileFilterType {
   AND: FileFilterType
   OR: FileFilterType
@@ -804,14 +872,18 @@ input FileFilterType {
   hashes: [FingerprintFilterInput!]
 
   video_file_filter: VideoFileFilterInput
+  audio_file_filter: AudioFileFilterInput
   image_file_filter: ImageFileFilterInput
 
   scene_count: IntCriterionInput
+  audio_count: IntCriterionInput
   image_count: IntCriterionInput
   gallery_count: IntCriterionInput
 
   "Filter by related scenes that meet this criteria"
   scenes_filter: SceneFilterType
+  "Filter by related audios that meet this criteria"
+  audios_filter: AudioFilterType
   "Filter by related images that meet this criteria"
   images_filter: ImageFilterType
   "Filter by related galleries that meet this criteria"
@@ -869,6 +941,15 @@ input VideoFileFilterInput {
 
   interactive: Boolean
   interactive_speed: IntCriterionInput
+}
+input AudioFileFilterInput {
+  sample_rate: IntCriterionInput
+  bitrate: IntCriterionInput
+  format: StringCriterionInput
+  audio_codec: StringCriterionInput
+
+  "in seconds"
+  duration: IntCriterionInput
 }
 
 input ImageFileFilterInput {

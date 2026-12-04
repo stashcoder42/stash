@@ -102,3 +102,9 @@ func TestConfig_initialisePublicWhitelist(t *testing.T) {
 		assert.Error(t, i.initialisePublicWhitelist(), bad)
 	}
 }
+
+func TestConfig_GetAudioExtensionsDefault(t *testing.T) {
+	i := InitializeEmpty()
+
+	assert.Equal(t, []string{"mp3", "m4a", "aac", "wav", "flac", "ogg", "opus"}, i.GetAudioExtensions())
+}

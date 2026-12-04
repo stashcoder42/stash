@@ -44,6 +44,11 @@ models:
         fieldName: DurationFinite
       frame_rate:
         fieldName: FrameRateFinite
+  AudioFile:
+    fields:
+      # override float fields - #1572
+      duration:
+        fieldName: DurationFinite
   # movie is group under the hood
   Movie:
     model: github.com/stashapp/stash/pkg/models.Group
