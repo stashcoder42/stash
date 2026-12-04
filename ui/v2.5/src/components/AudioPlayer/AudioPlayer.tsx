@@ -338,6 +338,18 @@ export const AudioPlayer: React.FC<IAudioPlayerProps> = PatchComponent(
       player.load();
       player.focus();
 
+      // preload is "none", so the media element reports no duration until
+      // playback starts. Seed it from the file so the time display and seek
+      // bar show the real length before play; loadedmetadata overwrites it.
+      const knownDuration = file?.duration;
+      if (knownDuration) {
+        player.one("loadstart", () => {
+          if (!Number.isFinite(player.duration())) {
+            player.duration(knownDuration);
+          }
+        });
+      }
+
       auto.current =
         !!autoplay ||
         (interfaceConfig?.autostartVideo ?? false) ||
