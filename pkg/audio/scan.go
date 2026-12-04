@@ -10,6 +10,7 @@ import (
 	"github.com/stashapp/stash/pkg/models/paths"
 	"github.com/stashapp/stash/pkg/plugin"
 	"github.com/stashapp/stash/pkg/plugin/hook"
+	"github.com/stashapp/stash/pkg/txn"
 )
 
 var (
@@ -42,8 +43,10 @@ type ScanGenerator interface {
 type ScanHandler struct {
 	CreatorUpdater ScanCreatorUpdater
 
-	PluginCache *plugin.Cache
-	Paths       *paths.Paths
+	// ScanGenerator generates content for scanned audio files. Optional.
+	ScanGenerator ScanGenerator
+	PluginCache   *plugin.Cache
+	Paths         *paths.Paths
 }
 
 func (h *ScanHandler) validate() error {
@@ -97,6 +100,20 @@ func (h *ScanHandler) Handle(ctx context.Context, f models.File, oldFile models.
 		}
 
 		h.PluginCache.RegisterPostHooks(ctx, newAudio.ID, hook.AudioCreatePost, nil, nil)
+
+		existing = []*models.Audio{&newAudio}
+	}
+
+	if h.ScanGenerator != nil {
+		// do this after the commit so that generation doesn't hold up the transaction
+		txn.AddPostCommitHook(ctx, func(ctx context.Context) {
+			for _, a := range existing {
+				if err := h.ScanGenerator.Generate(ctx, a, AudioFile); err != nil {
+					// just log if generation fails. We can try again on rescan
+					logger.Errorf("Error generating content for %s: %v", AudioFile.Path, err)
+				}
+			}
+		})
 	}
 
 	return nil

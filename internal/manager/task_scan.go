@@ -746,8 +746,14 @@ func getScanHandlers(options ScanGenerateOptions, taskQueue *job.TaskQueue) []fi
 			Filter: file.FilterFunc(audioFileFilter),
 			Handler: &audio.ScanHandler{
 				CreatorUpdater: r.Audio,
-				PluginCache:    pluginCache,
-				Paths:          mgr.Paths,
+				ScanGenerator: &audioGenerators{
+					generators: generators{
+						taskQueue: taskQueue,
+					},
+					options: options,
+				},
+				PluginCache: pluginCache,
+				Paths:       mgr.Paths,
 			},
 		},
 		&file.FilteredHandler{
@@ -943,6 +949,30 @@ func (g *sceneGenerators) Generate(ctx context.Context, s *models.Scene, f *mode
 		}
 
 		g.generate(ctx, fmt.Sprintf("Generating cover for %s", path), fn, *t.GenerateCovers)
+	}
+
+	return nil
+}
+
+type audioGenerators struct {
+	generators
+	options ScanGenerateOptions
+}
+
+func (g *audioGenerators) Generate(ctx context.Context, a *models.Audio, f *models.AudioFile) error {
+	const overwrite = false
+
+	t := g.options
+
+	if t.GenerateAudioPeaks != nil {
+		// generate for the scanned file, which may not be the primary file;
+		// peaks are keyed by file checksum so this is never wasted
+		aa := *a
+		aa.Path = f.Path
+		aa.Checksum = audio.GetHash(f, models.HashAlgorithmMd5)
+
+		task := newGenerateAudioPeaksTask(aa, overwrite)
+		g.generate(ctx, task.GetDescription(), task.Start, *t.GenerateAudioPeaks)
 	}
 
 	return nil

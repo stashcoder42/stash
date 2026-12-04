@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/stashapp/stash/pkg/file"
+	"github.com/stashapp/stash/pkg/fsutil"
 	"github.com/stashapp/stash/pkg/logger"
 	"github.com/stashapp/stash/pkg/models"
 	"github.com/stashapp/stash/pkg/models/paths"
@@ -17,10 +18,31 @@ type FileDeleter struct {
 	Paths          *paths.Paths
 }
 
+// MarkGeneratedFiles marks for deletion the generated files for the audio
+// file with the given checksum: its waveform peaks file. Generated files
+// bypass trash and are permanently deleted since they can be regenerated.
+func (d *FileDeleter) MarkGeneratedFiles(checksum string) error {
+	if checksum == "" || d.Paths == nil || d.Paths.Audio == nil {
+		return nil
+	}
+
+	peaksPath := d.Paths.Audio.GetPeaksPath(checksum)
+	exists, _ := fsutil.FileExists(peaksPath)
+	if !exists {
+		return nil
+	}
+
+	return d.FilesWithoutTrash([]string{peaksPath})
+}
+
 // Destroy deletes a audio and its associated relationships from the
-// database. Audio has no generated files, so there is nothing to clean up
-// beyond the source files themselves.
+// database. The audio's generated peaks file is deleted with it, unless
+// another audio's primary file shares the checksum the peaks are keyed by.
 func (s *Service) Destroy(ctx context.Context, audio *models.Audio, fileDeleter *FileDeleter, deleteFile, destroyFileEntry bool) error {
+	if err := s.markGeneratedFiles(ctx, audio, fileDeleter); err != nil {
+		return err
+	}
+
 	if deleteFile {
 		if err := s.deleteFiles(ctx, audio, fileDeleter); err != nil {
 			return err
@@ -36,6 +58,28 @@ func (s *Service) Destroy(ctx context.Context, audio *models.Audio, fileDeleter 
 	}
 
 	return nil
+}
+
+// markGeneratedFiles marks the audio's peaks file for deletion when no other
+// audio has a file with the same MD5 checksum.
+func (s *Service) markGeneratedFiles(ctx context.Context, audio *models.Audio, fileDeleter *FileDeleter) error {
+	if fileDeleter == nil || audio.Checksum == "" {
+		return nil
+	}
+
+	others, err := s.Repository.FindByChecksum(ctx, audio.Checksum)
+	if err != nil {
+		return err
+	}
+
+	for _, o := range others {
+		if o.ID != audio.ID {
+			// another audio still uses these peaks
+			return nil
+		}
+	}
+
+	return fileDeleter.MarkGeneratedFiles(audio.Checksum)
 }
 
 // deleteFiles deletes files from the database and file system

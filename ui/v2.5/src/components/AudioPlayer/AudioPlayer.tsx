@@ -27,6 +27,7 @@ import {
 import * as GQL from "src/core/generated-graphql";
 import { useConfigurationContext } from "src/hooks/Config";
 import { PatchComponent } from "src/patch";
+import { WaveformOverlay } from "./WaveformOverlay";
 
 export const AUDIO_PLAYER_ID = "AudioJsPlayer";
 
@@ -202,6 +203,14 @@ export const AudioPlayer: React.FC<IAudioPlayerProps> = PatchComponent(
       if (_player.isDisposed()) return null;
       return _player;
     }, [_player]);
+
+    // the element video.js plays through, for the waveform to attach to
+    const getMediaElement = useCallback(() => {
+      const player = getPlayer();
+      if (!player) return undefined;
+      const tech = player.tech({ IWillNotUseThisInPlugins: true });
+      return (tech?.el() as HTMLMediaElement | undefined) ?? undefined;
+    }, [getPlayer]);
 
     // Initialize VideoJS player
     useEffect(() => {
@@ -487,7 +496,16 @@ export const AudioPlayer: React.FC<IAudioPlayerProps> = PatchComponent(
         })}
         onKeyDownCapture={onKeyDown}
       >
-        <div className="audio-wrapper" ref={playerRef} />
+        <div className="audio-wrapper" ref={playerRef}>
+          {ready && source && (
+            <WaveformOverlay
+              key={audio.id}
+              peaksUrl={audio.paths.peaks}
+              duration={file?.duration}
+              getMediaElement={getMediaElement}
+            />
+          )}
+        </div>
       </div>
     );
   }

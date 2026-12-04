@@ -17,7 +17,7 @@ import { SettingsContext } from "../Settings/context";
 interface IGenerateDialog {
   selectedIds?: string[];
   onClose: () => void;
-  type: "scene" | "image" | "gallery";
+  type: "scene" | "image" | "gallery" | "audio";
 }
 
 export const GenerateDialog: React.FC<IGenerateDialog> = ({
@@ -28,6 +28,7 @@ export const GenerateDialog: React.FC<IGenerateDialog> = ({
   const sceneIDs = type === "scene" ? selectedIds : undefined;
   const imageIDs = type === "image" ? selectedIds : undefined;
   const galleryIDs = type === "gallery" ? selectedIds : undefined;
+  const audioIDs = type === "audio" ? selectedIds : undefined;
 
   const { configuration } = useConfigurationContext();
 
@@ -37,6 +38,7 @@ export const GenerateDialog: React.FC<IGenerateDialog> = ({
       phashes: true,
       previews: true,
       markers: true,
+      audioPeaks: type === "audio",
       previewOptions: {
         previewSegments: 0,
         previewSegmentDuration: 0,
@@ -63,7 +65,11 @@ export const GenerateDialog: React.FC<IGenerateDialog> = ({
     // combine the defaults with the system preview generation settings
     if (configuration?.defaults.generate) {
       const { generate } = configuration.defaults;
-      setOptions(withoutTypename(generate));
+      setOptions({
+        ...withoutTypename(generate),
+        // waveform peaks are the only audio option, so start it checked
+        ...(type === "audio" && { audioPeaks: true }),
+      });
       setConfigRead(true);
     }
 
@@ -90,13 +96,14 @@ export const GenerateDialog: React.FC<IGenerateDialog> = ({
       }));
       setConfigRead(true);
     }
-  }, [configuration, configRead]);
+  }, [configuration, configRead, type]);
 
   const selectionStatus = useMemo(() => {
     const countableIds: Record<typeof type, string> = {
       scene: "countables.scenes",
       image: "countables.images",
       gallery: "countables.galleries",
+      audio: "countables.audios",
     };
     const countableId = countableIds[type];
 
@@ -155,6 +162,7 @@ export const GenerateDialog: React.FC<IGenerateDialog> = ({
         sceneIDs,
         imageIDs,
         galleryIDs,
+        audioIDs,
       });
       Toast.success(
         intl.formatMessage(

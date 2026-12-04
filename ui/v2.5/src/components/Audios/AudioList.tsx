@@ -10,6 +10,7 @@ import { DisplayMode } from "src/models/list-filter/types";
 import { AudioListTable } from "./AudioListTable";
 import { EditAudiosDialog } from "./EditAudiosDialog";
 import { DeleteAudiosDialog } from "./DeleteAudiosDialog";
+import { GenerateDialog } from "../Dialogs/GenerateDialog";
 import { ExportDialog } from "../Shared/ExportDialog";
 import { AudioCardGrid } from "./AudioCardGrid";
 import { AudioMergeModal } from "./AudioMergeDialog";
@@ -520,6 +521,18 @@ export const FilteredAudioList = PatchComponent(
         text: intl.formatMessage({ id: "actions.play_random" }),
         onClick: playRandom,
         isDisplayed: () => totalCount > 1,
+      },
+      {
+        text: `${intl.formatMessage({ id: "actions.generate" })}…`,
+        onClick: () =>
+          showModal(
+            <GenerateDialog
+              type="audio"
+              selectedIds={Array.from(selectedIds.values())}
+              onClose={() => closeModal()}
+            />
+          ),
+        isDisplayed: () => hasSelection,
       },
       {
         text: `${intl.formatMessage({ id: "actions.merge" })}…`,

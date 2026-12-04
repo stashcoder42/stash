@@ -3,6 +3,8 @@ type AudioPathsType {
   stream: String # Resolver
   "Mime type of the stream, taken from the primary file's container"
   stream_mime_type: String # Resolver
+  "URL of the generated waveform peaks JSON, null if peaks have not been generated"
+  peaks: String # Resolver
 }
 
 type AudioGroup {

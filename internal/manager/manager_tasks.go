@@ -188,6 +188,8 @@ type ScanGenerateOptions struct {
 	GenerateThumbnails *models.GenerateTiming `json:"generateThumbnails,omitempty"`
 	// Generate image clip previews during scan
 	GenerateClipPreviews *models.GenerateTiming `json:"generateClipPreviews,omitempty"`
+	// Generate audio waveform peaks during scan
+	GenerateAudioPeaks *models.GenerateTiming `json:"generateAudioPeaks,omitempty"`
 }
 
 func makeGenerateOptions(input ScanMetadataInput) ScanGenerateOptions {
@@ -224,6 +226,7 @@ func makeGenerateOptions(input ScanMetadataInput) ScanGenerateOptions {
 		GenerateThumbnails:    setTiming(input.ScanGenerateThumbnails),
 		GenerateClipPreviews:  setTiming(input.ScanGenerateClipPreviews),
 		GenerateImagePhashes:  setTiming(input.ScanGenerateImagePhashes),
+		GenerateAudioPeaks:    setTiming(input.ScanGenerateAudioPeaks),
 	}
 }
 

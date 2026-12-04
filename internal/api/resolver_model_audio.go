@@ -8,6 +8,7 @@ import (
 	"github.com/stashapp/stash/internal/api/loaders"
 	"github.com/stashapp/stash/internal/api/urlbuilders"
 	"github.com/stashapp/stash/internal/manager"
+	"github.com/stashapp/stash/pkg/fsutil"
 	"github.com/stashapp/stash/pkg/models"
 	"github.com/stashapp/stash/pkg/session"
 	"github.com/stashapp/stash/pkg/signedurl"
@@ -124,6 +125,14 @@ func (r *audioResolver) Paths(ctx context.Context, obj *models.Audio) (*AudioPat
 	ret := &AudioPathsType{
 		Screenshot: &screenshotPath,
 		Stream:     &streamPath,
+	}
+
+	if obj.Checksum != "" {
+		peaksPath := manager.GetInstance().Paths.Audio.GetPeaksPath(obj.Checksum)
+		if exists, _ := fsutil.FileExists(peaksPath); exists {
+			peaksURL := builder.GetPeaksURL(obj.Checksum)
+			ret.Peaks = &peaksURL
+		}
 	}
 
 	primaryFile, err := r.getPrimaryFile(ctx, obj)
