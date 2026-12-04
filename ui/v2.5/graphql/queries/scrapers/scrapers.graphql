@@ -42,6 +42,17 @@ query ListImageScrapers {
   }
 }
 
+query ListAudioScrapers {
+  listScrapers(types: [AUDIO]) {
+    id
+    name
+    audio {
+      urls
+      supported_scrapes
+    }
+  }
+}
+
 query ListGroupScrapers {
   listScrapers(types: [GROUP]) {
     id
@@ -164,6 +175,12 @@ query ScrapeImageURL($url: String!) {
 query ScrapeGroupURL($url: String!) {
   scrapeGroupURL(url: $url) {
     ...ScrapedGroupData
+  }
+}
+
+query ScrapeAudioURL($url: String!) {
+  scrapeAudioURL(url: $url) {
+    ...ScrapedAudioData
   }
 }
 

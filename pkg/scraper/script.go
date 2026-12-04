@@ -372,6 +372,10 @@ func (s *scriptScraper) scrape(ctx context.Context, command []string, input stri
 		var image *models.ScrapedImage
 		err := s.runScraperScript(ctx, command, input, &image)
 		return image, err
+	case ScrapeContentTypeAudio:
+		var audio *models.ScrapedAudio
+		err := s.runScraperScript(ctx, command, input, &audio)
+		return audio, err
 	}
 
 	return nil, ErrNotSupported

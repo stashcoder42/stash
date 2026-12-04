@@ -47,6 +47,8 @@ func urlsForType(spec Scraper, ty ScrapeContentType) []string {
 		s = spec.Image
 	case ScrapeContentTypeGroup:
 		s = spec.Group
+	case ScrapeContentTypeAudio:
+		s = spec.Audio
 	}
 
 	if s == nil {
