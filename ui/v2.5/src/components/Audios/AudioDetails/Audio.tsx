@@ -66,6 +66,9 @@ const AudioGalleriesPanel = lazyComponent(
   () => import("./AudioGalleriesPanel")
 );
 const DeleteAudiosDialog = lazyComponent(() => import("../DeleteAudiosDialog"));
+const GenerateDialog = lazyComponent(
+  () => import("src/components/Dialogs/GenerateDialog")
+);
 
 const AudioSpecs: React.FC<{
   bitRate?: number | null;
@@ -188,6 +191,7 @@ const AudioPage: React.FC<IProps> = PatchComponent("AudioPage", (props) => {
 
   const [isMerging, setIsMerging] = useState(false);
   const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState<boolean>(false);
+  const [isGenerateDialogOpen, setIsGenerateDialogOpen] = useState(false);
 
   const onIncrementOClick = useCallback(async () => {
     try {
@@ -328,6 +332,20 @@ const AudioPage: React.FC<IProps> = PatchComponent("AudioPage", (props) => {
     }
   }
 
+  function maybeRenderGenerateDialog() {
+    if (isGenerateDialogOpen) {
+      return (
+        <GenerateDialog
+          selectedIds={[audio.id]}
+          onClose={() => {
+            setIsGenerateDialogOpen(false);
+          }}
+          type="audio"
+        />
+      );
+    }
+  }
+
   const renderOperations = () => (
     <Dropdown>
       <Dropdown.Toggle
@@ -348,6 +366,13 @@ const AudioPage: React.FC<IProps> = PatchComponent("AudioPage", (props) => {
             <FormattedMessage id="actions.rescan" />
           </Dropdown.Item>
         )}
+        <Dropdown.Item
+          key="generate"
+          className="bg-secondary text-white"
+          onClick={() => setIsGenerateDialogOpen(true)}
+        >
+          <FormattedMessage id="actions.generate" />…
+        </Dropdown.Item>
         <Dropdown.Item
           key="merge-audio"
           className="bg-secondary text-white"
@@ -502,6 +527,7 @@ const AudioPage: React.FC<IProps> = PatchComponent("AudioPage", (props) => {
       </Helmet>
       {maybeRenderMergeDialog()}
       {maybeRenderDeleteDialog()}
+      {maybeRenderGenerateDialog()}
       <div className="audio-tabs order-xl-first order-last">
         <div>
           <div className="audio-header-container">
