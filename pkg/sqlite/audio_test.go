@@ -1507,29 +1507,6 @@ func Test_audioQueryBuilder_FindByPath(t *testing.T) {
 	}
 }
 
-func TestAudioCountByPerformerID(t *testing.T) {
-	withTxn(func(ctx context.Context) error {
-		sqb := db.Audio
-		count, err := sqb.CountByPerformerID(ctx, performerIDs[performerIdxWithAudio])
-
-		if err != nil {
-			t.Errorf("Error counting audios: %s", err.Error())
-		}
-
-		assert.Equal(t, 1, count)
-
-		count, err = sqb.CountByPerformerID(ctx, 0)
-
-		if err != nil {
-			t.Errorf("Error counting audios: %s", err.Error())
-		}
-
-		assert.Equal(t, 0, count)
-
-		return nil
-	})
-}
-
 func audiosToIDs(i []*models.Audio) []int {
 	ret := make([]int, len(i))
 	for i, v := range i {

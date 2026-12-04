@@ -18,6 +18,7 @@ import (
 const (
 	DirEntryTypeFolder = "folder"
 	DirEntryTypeVideo  = "video"
+	DirEntryTypeAudio  = "audio"
 	DirEntryTypeImage  = "image"
 	DirEntryTypeFile   = "file"
 )
@@ -93,6 +94,15 @@ type VideoFile struct {
 	InteractiveSpeed *int `json:"interactive_speed,omitempty"`
 }
 
+type AudioFile struct {
+	*BaseFile
+	Format     string  `json:"format,omitempty"`
+	Duration   float64 `json:"duration,omitempty"`
+	AudioCodec string  `json:"audio_codec,omitempty"`
+	SampleRate int64   `json:"sample_rate,omitempty"`
+	BitRate    int64   `json:"bitrate,omitempty"`
+}
+
 type ImageFile struct {
 	*BaseFile
 	Format string `json:"format,omitempty"`
@@ -132,6 +142,13 @@ func LoadFileFile(filePath string) (DirEntry, error) {
 		}
 
 		return &vf, nil
+	case DirEntryTypeAudio:
+		var af AudioFile
+		if err := jsonParser.Decode(&af); err != nil {
+			return nil, err
+		}
+
+		return &af, nil
 	case DirEntryTypeImage:
 		var imf ImageFile
 		if err := jsonParser.Decode(&imf); err != nil {
