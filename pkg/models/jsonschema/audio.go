@@ -10,16 +10,6 @@ import (
 	"github.com/stashapp/stash/pkg/models/json"
 )
 
-type AudioFile struct {
-	ModTime    json.JSONTime `json:"mod_time,omitempty"`
-	Size       string        `json:"size"`
-	Duration   string        `json:"duration"`
-	AudioCodec string        `json:"audio_codec"`
-	Format     string        `json:"format"`
-	SampleRate string        `json:"sample_rate"`
-	Bitrate    int           `json:"bitrate"`
-}
-
 type AudioGroup struct {
 	GroupName  string `json:"movieName,omitempty"`
 	AudioIndex int    `json:"audio_index,omitempty"`

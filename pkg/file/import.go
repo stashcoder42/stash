@@ -77,6 +77,19 @@ func (i *Importer) fileJSONToFile(ctx context.Context, fileJSON jsonschema.DirEn
 			Interactive:      ff.Interactive,
 			InteractiveSpeed: ff.InteractiveSpeed,
 		}, nil
+	case *jsonschema.AudioFile:
+		baseFile, err := i.baseFileJSONToBaseFile(ctx, ff.BaseFile)
+		if err != nil {
+			return nil, err
+		}
+		return &models.AudioFile{
+			BaseFile:   baseFile,
+			Format:     ff.Format,
+			Duration:   ff.Duration,
+			AudioCodec: ff.AudioCodec,
+			SampleRate: ff.SampleRate,
+			BitRate:    ff.BitRate,
+		}, nil
 	case *jsonschema.ImageFile:
 		baseFile, err := i.baseFileJSONToBaseFile(ctx, ff.BaseFile)
 		if err != nil {
