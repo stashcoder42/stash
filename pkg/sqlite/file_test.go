@@ -800,3 +800,53 @@ func TestFileStore_IsPrimary(t *testing.T) {
 		})
 	}
 }
+
+func TestFileStore_QueryTotalDurationIncludesAudio(t *testing.T) {
+	qb := db.File
+
+	runWithRollbackTxn(t, "total duration includes audio", func(t *testing.T, ctx context.Context) {
+		now := time.Now()
+		dir := filepath.Join(folderPaths[folderIdxWithFiles], "total_duration_audio")
+		folder := &models.Folder{Path: dir, CreatedAt: now, UpdatedAt: now}
+		if !assert.NoError(t, db.Folder.Create(ctx, folder)) {
+			return
+		}
+
+		newBase := func(name string) *models.BaseFile {
+			return &models.BaseFile{
+				Path:           filepath.Join(dir, name),
+				Basename:       name,
+				ParentFolderID: folder.ID,
+				DirEntry:       models.DirEntry{ModTime: now},
+				CreatedAt:      now,
+				UpdatedAt:      now,
+			}
+		}
+
+		files := []models.File{
+			&models.AudioFile{BaseFile: newBase("a.mp3"), Format: "mp3", Duration: 10.5, AudioCodec: "mp3"},
+			&models.AudioFile{BaseFile: newBase("b.flac"), Format: "flac", Duration: 20.25, AudioCodec: "flac"},
+			&models.VideoFile{BaseFile: newBase("c.mp4"), Format: "mp4", Duration: 100, Width: 1, Height: 1},
+			newBase("d.txt"),
+		}
+		for _, f := range files {
+			if !assert.NoError(t, qb.Create(ctx, f)) {
+				return
+			}
+		}
+
+		result, err := qb.Query(ctx, models.FileQueryOptions{
+			QueryOptions: models.QueryOptions{Count: true},
+			FileFilter: &models.FileFilterType{
+				Path: &models.StringCriterionInput{Value: dir, Modifier: models.CriterionModifierIncludes},
+			},
+			TotalDuration: true,
+		})
+		if !assert.NoError(t, err) {
+			return
+		}
+
+		assert.Equal(t, 4, result.Count)
+		assert.InDelta(t, 130.75, result.TotalDuration, 0.0001)
+	})
+}

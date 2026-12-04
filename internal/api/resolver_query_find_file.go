@@ -73,8 +73,11 @@ func (r *queryResolver) FindFiles(
 			if err == nil {
 				result.Count = len(files)
 				for _, f := range files {
-					if asVideo, ok := f.(*models.VideoFile); ok {
-						result.TotalDuration += asVideo.Duration
+					switch f := f.(type) {
+					case *models.VideoFile:
+						result.TotalDuration += f.Duration
+					case *models.AudioFile:
+						result.TotalDuration += f.Duration
 					}
 					if asImage, ok := f.(*models.ImageFile); ok {
 						result.Megapixels += asImage.Megapixels()

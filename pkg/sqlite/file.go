@@ -1123,8 +1123,12 @@ func (qb *FileStore) queryGroupedFields(ctx context.Context, options models.File
 				table:    videoFileTable,
 				onClause: "files.id = video_files.file_id",
 			},
+			join{
+				table:    audioFileTable,
+				onClause: "files.id = audio_files.file_id",
+			},
 		)
-		query.addColumn("COALESCE(video_files.duration, 0) as duration")
+		query.addColumn("COALESCE(video_files.duration, audio_files.duration, 0) as duration")
 		aggregateQuery.addColumn("COALESCE(SUM(temp.duration), 0) as duration")
 	}
 	if options.Megapixels {
