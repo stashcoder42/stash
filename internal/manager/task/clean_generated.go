@@ -27,6 +27,8 @@ type CleanGeneratedOptions struct {
 
 	ImageThumbnails bool `json:"imageThumbnails"`
 
+	AudioPeaks bool `json:"audioPeaks"`
+
 	DryRun bool `json:"dryRun"`
 }
 
@@ -90,6 +92,9 @@ func (j *CleanGeneratedJob) countTasks() int {
 		tasks++
 	}
 	if j.Options.ImageThumbnails {
+		tasks++
+	}
+	if j.Options.AudioPeaks {
 		tasks++
 	}
 	return tasks
@@ -174,6 +179,15 @@ func (j *CleanGeneratedJob) Execute(ctx context.Context, progress *job.Progress)
 		progress.ExecuteTask("Cleaning thumbnail files", func() {
 			if err := j.cleanThumbnailFiles(ctx, progress); err != nil {
 				j.logError(fmt.Errorf("error cleaning thumbnail files: %w", err))
+			}
+		})
+		j.taskComplete(progress)
+	}
+
+	if j.Options.AudioPeaks {
+		progress.ExecuteTask("Cleaning audio peaks files", func() {
+			if err := j.cleanAudioPeaksFiles(ctx, progress); err != nil {
+				j.logError(fmt.Errorf("error cleaning audio peaks files: %w", err))
 			}
 		})
 		j.taskComplete(progress)
@@ -760,6 +774,72 @@ func (j *CleanGeneratedJob) cleanThumbnailFiles(ctx context.Context, progress *j
 	}
 
 	j.removeEmptyDirs(j.Paths.Generated.Thumbnails)
+
+	return nil
+}
+
+func (j *CleanGeneratedJob) getAudioPeaksFileHash(basename string) (string, error) {
+	var hash string
+	_, err := fmt.Sscanf(basename, "%32x.json", &hash)
+	if err != nil {
+		return "", err
+	}
+
+	return fmt.Sprintf("%x", hash), nil
+}
+
+// cleanAudioPeaksFiles deletes peaks files whose checksum matches no audio
+// file. Peaks are keyed by the MD5 of an audio's primary file.
+func (j *CleanGeneratedJob) cleanAudioPeaksFiles(ctx context.Context, progress *job.Progress) error {
+	if job.IsCancelled(ctx) {
+		return nil
+	}
+
+	logger.Infof("Cleaning audio peaks files")
+
+	if err := filepath.Walk(j.Paths.Generated.AudioPeaks, func(path string, info fs.FileInfo, err error) error {
+		if err != nil {
+			if path == j.Paths.Generated.AudioPeaks && errors.Is(err, fs.ErrNotExist) {
+				return nil
+			}
+			return err
+		}
+
+		if err = ctx.Err(); err != nil {
+			return err
+		}
+
+		if info.IsDir() {
+			return nil
+		}
+
+		filename := info.Name()
+		checksum, err := j.getAudioPeaksFileHash(filename)
+		if err != nil {
+			logger.Warnf("Ignoring unknown audio peaks file: %s", filename)
+			return nil
+		}
+
+		j.setProgressFromFilename(checksum[0:2], progress)
+
+		var exists []*models.Audio
+		if err := j.Repository.WithReadTxn(ctx, func(ctx context.Context) error {
+			exists, err = j.Repository.Audio.FindByChecksum(ctx, checksum)
+			return err
+		}); err != nil {
+			logger.Errorf("error checking audio entry for peaks: %v", err)
+			return nil
+		}
+
+		if len(exists) == 0 {
+			j.logDelete("deleting unused audio peaks file: %s", filename)
+			j.deleteFile(path)
+		}
+
+		return nil
+	}); err != nil {
+		return err
+	}
 
 	return nil
 }

@@ -555,6 +555,7 @@
         "zip": "SQLite database file and blob files will be zipped into a single file, with the filename {filename_format}"
       },
       "clean_generated": {
+        "audio_peaks": "Audio waveforms",
         "blob_files": "Blob files",
         "description": "Removes generated files without a corresponding database entry.",
         "image_thumbnails": "Image thumbnails",

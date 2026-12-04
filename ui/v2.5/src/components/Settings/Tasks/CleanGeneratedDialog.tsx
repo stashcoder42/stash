@@ -57,6 +57,12 @@ const CleanGeneratedOptions: React.FC<{
         onChange={(v) => setOptions({ imageThumbnails: v })}
       />
       <BooleanSetting
+        id="clean-generated-audio-peaks"
+        checked={options.audioPeaks ?? false}
+        headingID="config.tasks.clean_generated.audio_peaks"
+        onChange={(v) => setOptions({ audioPeaks: v })}
+      />
+      <BooleanSetting
         id="clean-generated-dryrun"
         checked={options.dryRun ?? false}
         headingID="config.tasks.only_dry_run"
@@ -74,6 +80,7 @@ export const CleanGeneratedDialog: React.FC<{
   const { ui, saveUI, loading } = useSettings();
 
   const [options, setOptions] = useState<GQL.CleanGeneratedInput>({
+    audioPeaks: true,
     blobFiles: true,
     imageThumbnails: true,
     markers: true,

@@ -237,6 +237,9 @@ input CleanGeneratedInput {
   "Clean image thumbnails/clips without image entries"
   imageThumbnails: Boolean
 
+  "Clean audio waveform peaks files without audio entries"
+  audioPeaks: Boolean
+
   "Do a dry run. Don't delete any files"
   dryRun: Boolean
 }
